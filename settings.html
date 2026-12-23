@@ -469,11 +469,11 @@
           <div class="row">
             <div class="left">
               <p class="label">Home navigation style</p>
-              <p class="hint">On = Images (icons for Games + Apps, Tabs, and Movie + TV). Off = Words.</p>
+              <p class="hint">On = Icons (Games + Apps, Tabs, Movie + TV, Settings, Account). Off = Words.</p>
             </div>
             <label class="toggle">
-              <span class="toggle-state-label" id="navIconsStateLabel">Images</span>
-              <input type="checkbox" id="navIconsToggle" aria-label="Home navigation style: On for Images, Off for Words" checked>
+              <span class="toggle-state-label" id="navIconsStateLabel">Icons</span>
+              <input type="checkbox" id="navIconsToggle" aria-label="Home navigation style: On for Icons, Off for Words" checked>
               <span class="switch" aria-hidden="true"></span>
             </label>
           </div>
@@ -726,7 +726,7 @@
       const imagesOn = navIconsMode !== "off";
       navIconsToggle.checked = imagesOn;
       if (navIconsStateLabel) {
-        navIconsStateLabel.textContent = imagesOn ? "Images" : "Words";
+        navIconsStateLabel.textContent = imagesOn ? "Icons" : "Words";
       }
     }
 
@@ -817,7 +817,7 @@
       siteStorage.setItem(navIconsKey, mode);
       refreshUI();
       triggerStableSync(navIconsKey);
-      toast(navIconsToggle.checked ? "Navigation set to Images" : "Navigation set to Words");
+      toast(navIconsToggle.checked ? "Navigation set to Icons" : "Navigation set to Words");
     });
 
     darkToggle.addEventListener("change", () => {

@@ -91,21 +91,15 @@
   const ICON_MAP = {
     'games.html': {
       label: 'Games + Apps',
-      src: '/images/games.png',
-      altSrc: 'images/games.png',
-      svg: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4m-2-2v4"/><circle cx="15" cy="11" r="1" fill="#ffffff"/><circle cx="17" cy="13" r="1" fill="#ffffff"/></svg>')
+      svg: '<path d="M7 8h10a4 4 0 0 1 3.9 4.8l-.7 3.2a2.4 2.4 0 0 1-4.3 1L14.4 15H9.6l-1.5 2a2.4 2.4 0 0 1-4.3-1l-.7-3.2A4 4 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15" cy="11.6" r=".9" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13.4" r=".9" fill="currentColor" stroke="none"/>'
     },
     'tabs.html': {
       label: 'Tabs',
-      src: '/images/tab.png',
-      altSrc: 'images/tab.png',
-      svg: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v5"/></svg>')
+      svg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>'
     },
     'movie+tv.html': {
       label: 'Movie + TV',
-      src: '/images/movies.png',
-      altSrc: 'images/movies.png',
-      svg: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8h20M7 4l3 4M14 4l3 4"/><polygon points="10 11 16 14 10 17 10 11" fill="#ffffff" stroke="none"/></svg>')
+      svg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>'
     }
   };
 
@@ -126,16 +120,10 @@
         height: 56px !important;
         min-width: 56px !important;
         border-radius: 16px !important;
-        overflow: hidden;
-        background: transparent !important;
-      }
-      .navbar.icons-on a.nav-feature-link:hover {
-        box-shadow: 0 0 0 3px var(--nav-ring, rgba(108,11,169,.28)), 0 10px 22px rgba(30,20,60,.24);
       }
       .navbar .nav-link-icon {
-        width: 56px;
-        height: 56px;
-        object-fit: contain;
+        width: 24px;
+        height: 24px;
         display: none !important;
         pointer-events: none;
       }
@@ -167,24 +155,23 @@
       link.setAttribute('aria-label', cfg.label);
 
       if (!link.querySelector('.nav-link-icon')) {
-        const img = document.createElement('img');
-        img.className = 'nav-link-icon';
-        img.src = cfg.src;
-        img.alt = cfg.label;
-        img.addEventListener('error', function () {
-          if (!img.dataset.triedAlt) {
-            img.dataset.triedAlt = 'true';
-            img.src = cfg.altSrc;
-          } else if (img.src !== cfg.svg) {
-            img.src = cfg.svg;
-          }
-        });
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'nav-link-icon');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.6');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.innerHTML = cfg.svg;
 
         const span = document.createElement('span');
         span.className = 'nav-link-text';
         span.textContent = cfg.label;
 
-        link.replaceChildren(img, span);
+        link.replaceChildren(svg, span);
       }
     });
 
@@ -201,10 +188,10 @@
     row.innerHTML = `
       <div class="left">
         <p class="label">Home navigation style (Icons vs. Words)</p>
-        <p class="hint">On = Images (icons for Games + Apps, Tabs, and Movie + TV). Off = Words.</p>
+        <p class="hint">On = Icons (Games + Apps, Tabs, Movie + TV, Settings, Account). Off = Words.</p>
       </div>
       <label class="toggle">
-        <input type="checkbox" id="navIconsToggle" aria-label="Home navigation style: On for Images, Off for Words">
+        <input type="checkbox" id="navIconsToggle" aria-label="Home navigation style: On for Icons, Off for Words">
         <span class="switch" aria-hidden="true"></span>
       </label>
     `;
@@ -222,7 +209,7 @@
       window.siteStorage.setItem(NAV_ICONS_KEY, mode);
       const toastEl = document.getElementById('toast');
       if (toastEl) {
-        toastEl.textContent = toggle.checked ? 'Navigation set to Images' : 'Navigation set to Words';
+        toastEl.textContent = toggle.checked ? 'Navigation set to Icons' : 'Navigation set to Words';
         toastEl.classList.add('show');
         clearTimeout(window.__toastT);
         window.__toastT = setTimeout(() => toastEl.classList.remove('show'), 1600);

@@ -86,20 +86,35 @@ function check(value, message) { assert(value, message); checks++; }
     const gear=nav.querySelector('a.site-settings-gear');
     const logout=nav.querySelector('[data-account-logout]');
     return movie?.nextElementSibling===gear && gear?.nextElementSibling===logout;
-  }), 'logout follows Movie + TV and the settings gear');
-  check(await page.locator('.navbar.icons-on .nav-feature-link').evaluateAll(links=>links.length===3 && links.every(link=>{
-    const image=link.querySelector('img');
-    const style=getComputedStyle(link);
-    return image?.complete && image.naturalWidth>0 && link.clientWidth===56 && link.clientHeight===56 &&
-      style.borderRadius==='16px' && style.overflow==='hidden' && style.backgroundColor==='rgba(0, 0, 0, 0)';
-  })), 'navigation icons share one rounded square without extra backgrounds');
-  check(await page.locator('.navbar.icons-on .site-settings-gear').evaluate(el=>{const box=el.getBoundingClientRect();return box.width===56 && box.height===56 && getComputedStyle(el).borderRadius==='16px';}), 'settings gear aligns with the icon tiles');
+  }), 'account control follows Movie + TV and the settings gear');
+  check(await page.locator('.navbar').evaluate(nav=>{
+    const tiles=[nav.querySelector('a[href="games.html"]'),nav.querySelector('a[href="tabs.html"]'),nav.querySelector('a[href="movie+tv.html"]'),nav.querySelector('a.site-settings-gear'),nav.querySelector('[data-account-logout]')];
+    const styles=tiles.map(el=>el&&getComputedStyle(el));
+    if (tiles.some(el=>!el) || nav.querySelectorAll('img').length!==0) return false;
+    const glyphs=tiles.map(el=>el.querySelector('svg'));
+    return tiles.every((el,i)=>{
+      const box=el.getBoundingClientRect();
+      const glyph=getComputedStyle(glyphs[i]);
+      return box.width===56 && box.height===56 && styles[i].borderRadius==='16px' &&
+        glyph.width==='24px' && glyph.height==='24px' && glyph.strokeWidth==='1.6px' &&
+        styles[i].backgroundColor===styles[0].backgroundColor && styles[i].color===styles[0].color;
+    });
+  }), 'five navigation tiles share size, color, stroke and rounded SVG icons');
   check(await page.locator('.page-sync-footer').isHidden(), 'cloud account has no home sync message');
-  check(await page.locator('[data-account-logout]').evaluate(el=>getComputedStyle(el).backgroundColor) !== await page.locator('.navbar a').first().evaluate(el=>getComputedStyle(el).backgroundColor), 'logout color differs from navigation');
+  check(await page.locator('[data-account-logout]').evaluate(el=>el.getAttribute('aria-label')==='Log out' && /signed in/i.test(el.title) && !['none','normal'].includes(getComputedStyle(el,'::after').content)), 'signed-in account tile shows a tooltip and status dot');
   check(await page.locator('[data-timezone-select]').count() === 0, 'Home clock is display-only');
   check(await page.locator('#time-sub').innerText().then(text=>/Eastern/.test(text)), 'Home displays timezone');
   check(await page.locator('.window-dots').count() === 0, 'decorative dots removed');
   await page.screenshot({path:path.join(artifacts,'home-desktop.png'),fullPage:true});
+  await page.evaluate(()=>siteStorage.setItem('navIcons','off'));
+  check(await page.locator('.navbar').evaluate(nav=>{
+    const words=[...nav.querySelectorAll('.nav-link-text')].every(el=>getComputedStyle(el).display!=='none');
+    const icons=[...nav.querySelectorAll('.nav-link-icon')].every(el=>getComputedStyle(el).display==='none');
+    const feature=nav.querySelector('a.nav-feature-link').getBoundingClientRect();
+    const gear=nav.querySelector('.site-settings-gear').getBoundingClientRect();
+    return words && icons && feature.height===46 && gear.width===46 && gear.height===46;
+  }), 'Words mode keeps text buttons and smaller icon tiles');
+  await page.evaluate(()=>siteStorage.setItem('navIcons','on'));
   await page.goto(base+'/settings.html#account');
   await page.locator('#settings-account:not([hidden])').waitFor();
   check(await page.title() === 'Settings', 'settings page keeps its original title');
@@ -142,6 +157,7 @@ function check(value, message) { assert(value, message); checks++; }
   await page.getByRole('button',{name:'Log out',exact:true}).click();
   await page.getByRole('link',{name:'Log in',exact:true}).waitFor();
   check(await page.getByRole('button',{name:'Log out',exact:true}).isHidden(), 'logout updates UI');
+  check(await page.locator('[data-login-link]').evaluate(el=>el.getAttribute('aria-label')==='Log in' && /not signed in/i.test(el.title) && !!el.querySelector('svg') && el.getBoundingClientRect().width===56), 'signed-out account tile links to login with a tooltip');
   check(await page.locator('.page-sync-footer [data-sync-detail]').count() === 0, 'signed-out Home omits sync detail subtitle');
   check(await page.evaluate(()=>localStorage.getItem('timeZone')) === 'America/Los_Angeles', 'logout retains device preferences');
   await page.goto(base+'/settings.html#account');
