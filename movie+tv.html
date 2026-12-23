@@ -5,12 +5,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Entertainment Player</title>
-  <meta name="description" content="Choose Movie or TV Show, enter an IMDb title ID, pick a source, and watch in the built-in player. Anime and extra streaming sites are included.">
+  <meta name="description" content="Choose Movie or TV Show, search by name or enter an IMDb title ID, pick a source, and watch in the built-in player. Anime and extra streaming sites are included.">
   <link rel="canonical" href="https://susysam.github.io/movie+tv.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="susysam">
   <meta property="og:title" content="Entertainment Player">
-  <meta property="og:description" content="Watch movies and TV shows by IMDb ID, plus anime and extra streaming sites.">
+  <meta property="og:description" content="Watch movies and TV shows by name or IMDb ID, plus anime and extra streaming sites.">
   <meta property="og:url" content="https://susysam.github.io/movie+tv.html">
   <link rel="icon" href="/images/favicon.png" type="image/png">
 
@@ -129,6 +129,26 @@
     .button-secondary:hover { background: var(--inputBg); }
     .button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
+    .link-button {
+      padding: 4px 6px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      transition: color .2s ease;
+    }
+    .link-button:hover { color: var(--accent2); }
+    .link-button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .continue-info { margin: -8px 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .continue-info[hidden] { display: none; }
+
     .welcome h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--text); }
     .welcome p { margin: 0; font-size: 15px; color: var(--muted); }
 
@@ -163,13 +183,16 @@
 
     .media-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
     .input-status { min-height: 20px; margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+    .input-status.is-info { color: var(--muted); }
 
     .recommendations { width: min(100%, 560px); margin-top: 4px; text-align: left; }
     .recommendations h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--muted); }
     .recommendations-list { display: grid; gap: 8px; }
     .recommendation-row { display: flex; gap: 8px; }
-    .recommendation { flex: 1; min-width: 0; padding: 11px 13px; text-align: left; border: 1px solid var(--border); border-radius: 11px; background: var(--inputBg); color: var(--text); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+    .recommendation { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 11px; text-align: left; border: 1px solid var(--border); border-radius: 11px; background: var(--inputBg); color: var(--text); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
     .recommendation:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .recommendation-poster { width: 34px; height: 51px; flex: none; object-fit: cover; border-radius: 6px; background: var(--accent-soft); }
+    .recommendation-text { min-width: 0; }
     .recommendation-remove { width: 42px; flex: none; border: 1px solid var(--border); border-radius: 11px; background: var(--inputBg); color: var(--danger); font-size: 18px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
     .recommendation-remove:hover { background: var(--danger); color: #fff; }
     .recommendation strong, .recommendation small { display: block; }
@@ -240,7 +263,10 @@
     }
     .source-overlay.show { display: flex; }
     .source-dialog {
+      position: relative;
       width: min(480px, 100%);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
       background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -273,6 +299,96 @@
     .source-status { min-height: 20px; margin: 12px 0 0; color: var(--danger); font-size: 13px; font-weight: 600; }
     .source-cancel { width: 100%; margin-top: 12px; }
 
+    /* Confirmation, other matches and TV step dialogs */
+    .dialog-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--inputBg);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+    .dialog-close:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .confirm-poster-wrap {
+      width: 132px;
+      aspect-ratio: 2 / 3;
+      margin: 4px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--accent-soft);
+    }
+    .confirm-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .confirm-poster[hidden], .poster-fallback[hidden] { display: none; }
+    .poster-fallback { font-size: 12px; color: var(--muted); }
+    .confirm-meta { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .confirm-dialog .source-sub { margin-bottom: 16px; font-size: 15px; font-weight: 600; color: var(--text); }
+    .confirm-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+    .confirm-actions .button { width: 100%; }
+    .other-matches { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); text-align: left; }
+    .other-matches[hidden] { display: none; }
+    .other-matches h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+    .other-matches-list { display: grid; gap: 8px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    .other-match {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--inputBg);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color .2s ease, background-color .2s ease, transform .1s ease;
+    }
+    .other-match:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+    .other-match img { width: 34px; height: 51px; flex: none; object-fit: cover; border-radius: 6px; background: var(--accent-soft); }
+    .other-match strong, .other-match small { display: block; }
+    .other-match strong { font-size: 14px; }
+    .other-match small { margin-top: 2px; color: var(--muted); font-size: 12px; }
+    .other-empty { margin: 0; font-size: 13px; color: var(--muted); }
+    .other-empty[hidden] { display: none; }
+    .confirm-dialog .link-button { margin-top: 12px; }
+    .confirm-dialog .link-button[hidden] { display: none; }
+    .tv-step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding-right: 34px; text-align: left; }
+    .tv-step-poster { width: 62px; height: 93px; flex: none; object-fit: cover; border-radius: 9px; border: 1px solid var(--border); background: var(--accent-soft); }
+    .tv-step-poster:not([src]) { visibility: hidden; }
+    .tv-step-head h2 { margin: 0 0 4px; }
+    .tv-step-head .confirm-meta { margin: 0; }
+    .tv-selects, .tv-fallback { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 4px 0 6px; }
+    .tv-selects[hidden], .tv-fallback[hidden] { display: none; }
+    select {
+      min-width: 150px;
+      max-width: 210px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--inputBg);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    select:disabled { opacity: .6; cursor: wait; }
+
     /* Inline player workspace */
     .iframe-workspace { display: none; flex-direction: column; gap: 12px; width: 100%; margin-top: 8px; }
     .iframe-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 10px; border-radius: 12px; background: var(--inputBg); border: 1px solid var(--border); }
@@ -303,7 +419,8 @@
       .buttons-container .button, .media-actions .button { flex: 1 1 100%; }
       .media-actions { width: 100%; }
       input[type="text"] { width: 100%; }
-      .source-options { grid-template-columns: 1fr; }
+      .source-options, .confirm-actions { grid-template-columns: 1fr; }
+      select { width: 100%; max-width: none; }
     }
   </style>
   <script src="/site-appearance.js"></script>
@@ -333,6 +450,7 @@
         <button class="button" onclick="openAnime()">Anime</button>
         <button class="button" id="continueButton" onclick="continueWatching()">Continue Watching</button>
       </div>
+      <p class="continue-info" id="continueInfo" hidden></p>
 
       <div id="extrasTriggerContainer">
         <button class="button btn-extras" id="extrasBtn" onclick="toggleExtrasPanel()" aria-expanded="false" aria-controls="extrasPanel">Extras</button>
@@ -350,10 +468,11 @@
 
       <div class="input-container" id="inputContainer">
         <div class="server-hint" id="serverHint">
-          Enter your ID below to load the player.
+          Type a name to search. Example: Home Alone.
         </div>
 
-        <input type="text" id="media-id" placeholder="Enter ID" aria-label="IMDb title ID" autocapitalize="off" autocomplete="off" spellcheck="false" onkeydown="if (event.key === 'Enter') playMedia()" />
+        <input type="text" id="media-id" placeholder="Enter movie name" aria-label="Movie name" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="handleMediaInput()" onkeydown="if (event.key === 'Enter') playMedia()" />
+        <button type="button" class="link-button" id="idModeToggle" onclick="toggleIdMode()">Use an IMDb ID instead</button>
         <div class="tv-fields" id="tvFields" hidden>
           <label class="tv-field" for="seasonInput">Season
             <input type="number" id="seasonInput" min="1" max="99" step="1" value="1" inputmode="numeric" />
@@ -364,7 +483,7 @@
         </div>
         <p class="input-status" id="mediaStatus" role="alert"></p>
         <div class="media-actions">
-          <button class="button" onclick="playMedia()">Play</button>
+          <button class="button" id="playButton" onclick="playMedia()">Play</button>
           <button class="button button-secondary" onclick="resetPageToDefault()">Back</button>
         </div>
         <section class="recommendations" id="recommendations" hidden>
@@ -410,10 +529,80 @@
     </div>
   </div>
 
+  <div class="source-overlay" id="confirmOverlay" aria-hidden="true">
+    <div class="source-dialog confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmQuestion">
+      <button type="button" class="dialog-close" id="confirmClose" aria-label="Close" onclick="closeConfirm()">×</button>
+      <div class="confirm-poster-wrap">
+        <img id="confirmPoster" class="confirm-poster" alt="" decoding="async" referrerpolicy="no-referrer" />
+        <span class="poster-fallback" id="confirmPosterFallback" hidden>No poster</span>
+      </div>
+      <h2 id="confirmTitle"></h2>
+      <p class="confirm-meta" id="confirmMeta"></p>
+      <p class="source-sub" id="confirmQuestion"></p>
+      <div class="confirm-actions">
+        <button type="button" class="button" id="confirmYes" onclick="confirmYes()">Yes</button>
+        <button type="button" class="button button-secondary" id="confirmNo" onclick="confirmNo()">No</button>
+      </div>
+      <p class="source-status" id="confirmStatus" role="alert"></p>
+      <div class="other-matches" id="otherMatches" hidden>
+        <h3>Other matches</h3>
+        <div class="other-matches-list" id="otherMatchesList"></div>
+        <p class="other-empty" id="otherMatchesEmpty" hidden>No more matches. Change the name and search again.</p>
+      </div>
+      <button type="button" class="link-button" id="searchAgain" onclick="returnToSearch()" hidden>Search again</button>
+    </div>
+  </div>
+
+  <div class="source-overlay" id="tvOverlay" aria-hidden="true">
+    <div class="source-dialog tv-dialog" role="dialog" aria-modal="true" aria-labelledby="tvStepTitle">
+      <button type="button" class="dialog-close" id="tvClose" aria-label="Close" onclick="closeTvStep(false)">×</button>
+      <div class="tv-step-head">
+        <img id="tvStepPoster" class="tv-step-poster" alt="" decoding="async" referrerpolicy="no-referrer" />
+        <div>
+          <h2 id="tvStepTitle"></h2>
+          <p class="confirm-meta" id="tvStepMeta"></p>
+        </div>
+      </div>
+      <p class="source-sub" id="tvStepHint">Choose the season and episode.</p>
+      <div class="tv-selects" id="tvSelects" hidden>
+        <label class="tv-field" for="seasonSelect">Season
+          <select id="seasonSelect"></select>
+        </label>
+        <label class="tv-field" for="episodeSelect">Episode
+          <select id="episodeSelect"></select>
+        </label>
+      </div>
+      <div class="tv-fallback" id="tvFallback" hidden>
+        <label class="tv-field" for="tvSeasonInput">Season
+          <input type="number" id="tvSeasonInput" min="1" max="99" step="1" value="1" inputmode="numeric" />
+        </label>
+        <label class="tv-field" for="tvEpisodeInput">Episode
+          <input type="number" id="tvEpisodeInput" min="1" max="2000" step="1" value="1" inputmode="numeric" />
+        </label>
+      </div>
+      <p class="source-status" id="tvStatus" role="alert"></p>
+      <div class="confirm-actions">
+        <button type="button" class="button" id="tvContinue" onclick="confirmTvChoice()">Continue</button>
+        <button type="button" class="button button-secondary" onclick="closeTvStep(true)">Back</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     let selectedMediaType = '';
     let currentActiveTargetUrl = '';
     let pendingPlayback = null;
+    let idMode = false;
+    let searching = false;
+    let searchSeq = 0;
+    let searchResults = [];
+    let selectedResult = null;
+    let showingOtherMatches = false;
+    let tvStepResult = null;
+    let tvStepLoadSeq = 0;
+    const dismissedResults = new Set();
+    const metaCache = new Map();
+    const metaValues = new Map();
 
     const pageTitle = document.getElementById('pageTitle');
     const inputContainer = document.getElementById('inputContainer');
@@ -433,16 +622,46 @@
     const actionOpenBlank = document.getElementById('actionOpenBlank');
     const mediaStatus = document.getElementById('mediaStatus');
     const continueButton = document.getElementById('continueButton');
+    const continueInfo = document.getElementById('continueInfo');
     const recommendations = document.getElementById('recommendations');
     const recommendationsList = document.getElementById('recommendationsList');
+    const idInput = document.getElementById('media-id');
+    const idModeToggle = document.getElementById('idModeToggle');
+    const playButton = document.getElementById('playButton');
     const sourceOverlay = document.getElementById('sourceOverlay');
     const sourceSub = document.getElementById('sourceSub');
     const sourceStatus = document.getElementById('sourceStatus');
     const sourceOptions = Array.from(document.querySelectorAll('.source-option'));
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const confirmTitle = document.getElementById('confirmTitle');
+    const confirmMeta = document.getElementById('confirmMeta');
+    const confirmQuestion = document.getElementById('confirmQuestion');
+    const confirmPoster = document.getElementById('confirmPoster');
+    const confirmPosterFallback = document.getElementById('confirmPosterFallback');
+    const confirmYesButton = document.getElementById('confirmYes');
+    const confirmStatus = document.getElementById('confirmStatus');
+    const otherMatches = document.getElementById('otherMatches');
+    const otherMatchesList = document.getElementById('otherMatchesList');
+    const otherMatchesEmpty = document.getElementById('otherMatchesEmpty');
+    const searchAgainButton = document.getElementById('searchAgain');
+    const tvOverlay = document.getElementById('tvOverlay');
+    const tvStepPoster = document.getElementById('tvStepPoster');
+    const tvStepTitle = document.getElementById('tvStepTitle');
+    const tvStepMeta = document.getElementById('tvStepMeta');
+    const tvStepHint = document.getElementById('tvStepHint');
+    const tvSelects = document.getElementById('tvSelects');
+    const tvFallback = document.getElementById('tvFallback');
+    const seasonSelect = document.getElementById('seasonSelect');
+    const episodeSelect = document.getElementById('episodeSelect');
+    const tvSeasonInput = document.getElementById('tvSeasonInput');
+    const tvEpisodeInput = document.getElementById('tvEpisodeInput');
+    const tvStatus = document.getElementById('tvStatus');
+    const tvContinue = document.getElementById('tvContinue');
     const recentMediaKey = 'recentImdbMedia';
     const maxRecentMedia = 10;
 
     continueButton.disabled = !readLastWatched();
+    renderContinueInfo();
     getRecentMedia();
 
     function readLastWatched() {
@@ -454,47 +673,146 @@
         }
         if (item?.type === 'standard' && ['movie', 'tv'].includes(item.selectedMediaType) &&
             typeof item.mediaId === 'string' && /^tt\d{7,10}$/i.test(item.mediaId)) {
-          return { ...item, mediaId: item.mediaId.toLowerCase() };
+          const title = typeof item.title === 'string' ? item.title.trim().slice(0, 120) : '';
+          const year = typeof item.year === 'string' ? item.year.trim().slice(0, 20) : '';
+          return { ...item, mediaId: item.mediaId.toLowerCase(), title, year };
         }
       } catch { /* An invalid entry must not break the player. */ }
       return null;
     }
 
+    function renderContinueInfo() {
+      const last = readLastWatched();
+      const label = last?.type === 'standard' && last.title
+        ? `Continue Watching: ${last.title}${last.year ? ` (${last.year})` : ''}`
+        : '';
+      continueInfo.textContent = label;
+      continueInfo.hidden = !label || standardAppContent.style.display === 'none' || topButtons.style.display === 'none';
+    }
+
     window.addEventListener('storage', event => {
       if (event.key === null || ['lastWatched', recentMediaKey].includes(event.key)) {
         continueButton.disabled = !readLastWatched();
+        renderContinueInfo();
         renderRecommendations();
       }
     });
 
+    function setMediaStatus(text, info = false) {
+      mediaStatus.textContent = text;
+      mediaStatus.classList.toggle('is-info', info);
+    }
+
+    function posterUrl(mediaId, size = 'medium') {
+      return `https://images.metahub.space/poster/${size}/${encodeURIComponent(mediaId)}/img`;
+    }
+
+    function parseImdbId(raw) {
+      const value = String(raw || '').trim();
+      if (/^tt\d{7,10}$/i.test(value)) return value.toLowerCase();
+      const link = value.match(/^https?:\/\/(?:www\.|m\.)?imdb\.com\/title\/(tt\d{7,10})(?:[/?#]|$)/i);
+      return link ? link[1].toLowerCase() : '';
+    }
+
+    function updateServerHint() {
+      if (idMode) {
+        serverHint.innerHTML = selectedMediaType === 'tv'
+          ? "Using IMDb IDs (example: <code>tt1234567</code>). Set the season and episode for the show."
+          : "Using IMDb IDs (example: <code>tt1234567</code>).";
+        return;
+      }
+      serverHint.textContent = selectedMediaType === 'tv'
+        ? 'Type a TV show name. Example: Breaking Bad. You can also paste an IMDb ID or link.'
+        : 'Type a movie name. Example: Home Alone. You can also paste an IMDb ID or link.';
+    }
+
+    function applyInputMode() {
+      idModeToggle.textContent = idMode ? 'Search by name instead' : 'Use an IMDb ID instead';
+      if (idMode) {
+        idInput.placeholder = 'Enter IMDb ID or link (e.g., tt1234567)';
+        idInput.setAttribute('aria-label', 'IMDb title ID');
+      } else {
+        idInput.placeholder = selectedMediaType === 'tv' ? 'Enter TV show name' : 'Enter movie name';
+        idInput.setAttribute('aria-label', selectedMediaType === 'tv' ? 'TV show name' : 'Movie name');
+      }
+      tvFields.hidden = selectedMediaType !== 'tv' || !idMode;
+    }
+
+    function toggleIdMode() {
+      idMode = !idMode;
+      setMediaStatus('');
+      applyInputMode();
+      updateServerHint();
+      idInput.focus();
+    }
+
+    function handleMediaInput() {
+      if (!idMode && parseImdbId(idInput.value)) {
+        idMode = true;
+        setMediaStatus('');
+        applyInputMode();
+        updateServerHint();
+      }
+    }
+
+    function setSearching(busy) {
+      searching = busy;
+      playButton.disabled = busy;
+      playButton.textContent = busy ? 'Searching…' : 'Play';
+      idModeToggle.disabled = busy;
+      inputContainer.setAttribute('aria-busy', String(busy));
+    }
+
+    function hideDialogs() {
+      searchSeq++;
+      setSearching(false);
+      [sourceOverlay, confirmOverlay, tvOverlay].forEach(overlay => {
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+      });
+      pendingPlayback = null;
+      selectedResult = null;
+      tvStepResult = null;
+      tvStepLoadSeq++;
+      searchResults = [];
+      dismissedResults.clear();
+      showingOtherMatches = false;
+      sourceStatus.textContent = '';
+      confirmStatus.textContent = '';
+      tvStatus.textContent = '';
+      otherMatches.hidden = true;
+      searchAgainButton.hidden = true;
+      sourceOptions.forEach(option => { option.disabled = false; });
+    }
+
     function selectMedia(mediaType) {
       selectedMediaType = mediaType;
+      idMode = false;
+      hideDialogs();
 
       if (mediaType === 'movie') {
         pageTitle.textContent = 'Movies';
-        serverHint.innerHTML = "Using IMDb IDs (example: <code>tt1234567</code>).";
-        document.getElementById('media-id').placeholder = "Enter IMDb ID (e.g., tt1234567)";
       }
       if (mediaType === 'tv') {
         pageTitle.textContent = 'TV-Shows';
-        serverHint.innerHTML = "Using IMDb IDs (example: <code>tt1234567</code>). Set the season and episode for the show.";
-        document.getElementById('media-id').placeholder = "Enter IMDb ID (e.g., tt1234567)";
       }
+      applyInputMode();
+      updateServerHint();
 
-      tvFields.hidden = mediaType !== 'tv';
       inputContainer.style.display = 'flex';
       welcomeBlock.style.display = 'none';
       topButtons.style.display = 'none';
+      continueInfo.hidden = true;
       document.getElementById('extrasTriggerContainer').style.display = 'none';
       extrasPanel.classList.remove('show');
       extrasBtn.classList.remove('active-glow');
       extrasBtn.setAttribute('aria-expanded', 'false');
       extrasPanel.toggleAttribute('inert', true);
       extrasPanel.setAttribute('aria-hidden', 'true');
-      document.getElementById('media-id').value = '';
-      mediaStatus.textContent = '';
+      idInput.value = '';
+      setMediaStatus('');
       renderRecommendations();
-      document.getElementById('media-id').focus();
+      idInput.focus();
     }
 
     function getRecentMedia() {
@@ -502,7 +820,7 @@
         if (!siteStorage.getItem(recentMediaKey)) {
           const last = readLastWatched();
           if (last?.type === 'standard' && ['movie', 'tv'].includes(last.selectedMediaType) && /^tt\d{7,10}$/i.test(last.mediaId)) {
-            siteStorage.setItem(recentMediaKey, JSON.stringify([{ mediaId: last.mediaId.toLowerCase(), mediaType: last.selectedMediaType, title: '' }]));
+            siteStorage.setItem(recentMediaKey, JSON.stringify([{ mediaId: last.mediaId.toLowerCase(), mediaType: last.selectedMediaType, title: last.title || '' }]));
           }
         }
         const items = JSON.parse(siteStorage.getItem(recentMediaKey) || '[]');
@@ -535,14 +853,25 @@
         const button = document.createElement('button');
         button.className = 'recommendation';
         button.type = 'button';
+        const poster = document.createElement('img');
+        poster.className = 'recommendation-poster';
+        poster.src = posterUrl(item.mediaId, 'small');
+        poster.alt = '';
+        poster.loading = 'lazy';
+        poster.decoding = 'async';
+        poster.referrerPolicy = 'no-referrer';
+        poster.addEventListener('error', () => poster.remove());
+        const text = document.createElement('span');
+        text.className = 'recommendation-text';
         const name = document.createElement('strong');
         name.textContent = item.title || item.mediaId;
         const id = document.createElement('small');
         id.textContent = item.title ? item.mediaId : 'Play again';
-        button.append(name, id);
+        text.append(name, id);
+        button.append(poster, text);
         button.addEventListener('click', () => {
-          document.getElementById('media-id').value = item.mediaId;
-          playMedia();
+          idInput.value = item.mediaId;
+          playMedia(item.title || '');
         });
         const remove = document.createElement('button');
         remove.className = 'recommendation-remove';
@@ -568,10 +897,12 @@
           continueButton.disabled = true;
         }
       } catch { /* Keep the saved list usable if older data is malformed. */ }
+      renderContinueInfo();
       renderRecommendations();
     }
 
-    function saveRecentMedia(mediaId, mediaType) {
+    function saveRecentMedia(mediaId, mediaType, title = '') {
+      const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 120) : '';
       const oldItems = getRecentMedia();
       const existing = oldItems.find(item =>
         item.mediaId === mediaId && item.mediaType === mediaType
@@ -579,19 +910,44 @@
       const items = oldItems.filter(item =>
         !(item.mediaId === mediaId && item.mediaType === mediaType)
       );
-      items.unshift({ mediaId, mediaType, title: existing?.title || '' });
+      items.unshift({ mediaId, mediaType, title: existing?.title || cleanTitle });
       siteStorage.setItem(recentMediaKey, JSON.stringify(items.slice(0, maxRecentMedia)));
       renderRecommendations();
-      if (!existing?.title) fetchMediaTitle(mediaId, mediaType);
+      if (!existing?.title && !cleanTitle) fetchMediaTitle(mediaId, mediaType);
+    }
+
+    function metaKey(mediaId, mediaType) {
+      return (mediaType === 'tv' ? 'series' : 'movie') + ':' + mediaId;
+    }
+
+    function fetchMediaMeta(mediaId, mediaType) {
+      const kind = mediaType === 'tv' ? 'series' : 'movie';
+      const key = metaKey(mediaId, mediaType);
+      if (metaCache.has(key)) return metaCache.get(key);
+      const request = (async () => {
+        const response = await fetch(`https://v3-cinemeta.strem.io/meta/${kind}/${encodeURIComponent(mediaId)}.json`, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error('Title lookup failed');
+        const data = await response.json();
+        const meta = data?.meta && typeof data.meta === 'object' ? data.meta : null;
+        if (!meta) throw new Error('No metadata found');
+        metaValues.set(key, meta);
+        return meta;
+      })();
+      metaCache.set(key, request);
+      request.catch(() => metaCache.delete(key));
+      return request;
+    }
+
+    function getKnownTmdbId(mediaId, mediaType) {
+      const meta = metaValues.get(metaKey(mediaId, mediaType));
+      const id = Number(meta?.moviedb_id);
+      return Number.isInteger(id) && id > 0 ? id : 0;
     }
 
     async function fetchMediaTitle(mediaId, mediaType) {
       try {
-        const kind = mediaType === 'tv' ? 'series' : 'movie';
-        const response = await fetch(`https://v3-cinemeta.strem.io/meta/${kind}/${mediaId}.json`, { signal: AbortSignal.timeout(8000) });
-        if (!response.ok) return;
-        const data = await response.json();
-        const title = typeof data?.meta?.name === 'string' ? data.meta.name.trim() : '';
+        const meta = await fetchMediaMeta(mediaId, mediaType);
+        const title = typeof meta?.name === 'string' ? meta.name.trim() : '';
         if (!title) return;
         const items = getRecentMedia();
         const item = items.find(entry => entry.mediaId === mediaId && entry.mediaType === mediaType);
@@ -620,11 +976,8 @@
     }
 
     async function resolveTmdbId(mediaId, mediaType) {
-      const kind = mediaType === 'tv' ? 'series' : 'movie';
-      const response = await fetch(`https://v3-cinemeta.strem.io/meta/${kind}/${encodeURIComponent(mediaId)}.json`, { signal: AbortSignal.timeout(8000) });
-      if (!response.ok) throw new Error('Title lookup failed');
-      const data = await response.json();
-      const id = Number(data?.meta?.moviedb_id);
+      const meta = await fetchMediaMeta(mediaId, mediaType);
+      const id = Number(meta?.moviedb_id);
       if (!Number.isInteger(id) || id <= 0) throw new Error('No TMDB ID found');
       return id;
     }
@@ -633,38 +986,360 @@
       const season = Number(seasonInput.value);
       const episode = Number(episodeInput.value);
       if (!Number.isInteger(season) || season < 1 || season > 99) {
-        mediaStatus.textContent = 'Enter a season number from 1 to 99.';
+        setMediaStatus('Enter a season number from 1 to 99.');
         seasonInput.focus();
         return null;
       }
       if (!Number.isInteger(episode) || episode < 1 || episode > 2000) {
-        mediaStatus.textContent = 'Enter an episode number from 1 to 2000.';
+        setMediaStatus('Enter an episode number from 1 to 2000.');
         episodeInput.focus();
         return null;
       }
       return { season, episode };
     }
 
-    function playMedia() {
-      const mediaId = document.getElementById('media-id').value.trim();
-      if (!selectedMediaType) return;
-      if (!/^tt\d{7,10}$/i.test(mediaId)) {
-        mediaStatus.textContent = 'Enter an IMDb title ID such as tt1234567.';
+    function playMedia(presetTitle) {
+      if (!selectedMediaType || searching) return;
+      const raw = idInput.value.trim();
+      const knownTitle = typeof presetTitle === 'string' ? presetTitle.slice(0, 120) : '';
+      const directId = parseImdbId(raw);
+      if (directId) {
+        setMediaStatus('');
+        let episodeChoice = { season: 0, episode: 0 };
+        if (selectedMediaType === 'tv') {
+          if (!idMode) {
+            idMode = true;
+            applyInputMode();
+            updateServerHint();
+          }
+          episodeChoice = readEpisodeInputs();
+          if (!episodeChoice) return;
+        }
+        pendingPlayback = { mediaId: directId, mediaType: selectedMediaType, ...episodeChoice, title: knownTitle, year: '', tmdbId: 0 };
+        openSourcePicker();
         return;
       }
-      mediaStatus.textContent = '';
-      const episodeChoice = selectedMediaType === 'tv' ? readEpisodeInputs() : { season: 0, episode: 0 };
-      if (!episodeChoice) return;
-      pendingPlayback = { mediaId: mediaId.toLowerCase(), mediaType: selectedMediaType, ...episodeChoice };
+      if (idMode || /^tt/i.test(raw)) {
+        setMediaStatus('Enter an IMDb title ID such as tt1234567, or paste an IMDb link.');
+        return;
+      }
+      if (!raw) {
+        setMediaStatus(selectedMediaType === 'tv' ? 'Type a TV show name, or use an IMDb ID.' : 'Type a movie name, or use an IMDb ID.');
+        idInput.focus();
+        return;
+      }
+      searchMedia(raw);
+    }
+
+    async function searchMedia(query) {
+      const seq = ++searchSeq;
+      dismissedResults.clear();
+      searchResults = [];
+      selectedResult = null;
+      showingOtherMatches = false;
+      setMediaStatus(`Searching for “${query}”…`, true);
+      setSearching(true);
+      const kind = selectedMediaType === 'tv' ? 'series' : 'movie';
+      try {
+        const response = await fetch(`https://v3-cinemeta.strem.io/catalog/${kind}/top/search=${encodeURIComponent(query)}.json`, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) throw new Error('Search failed');
+        const data = await response.json();
+        if (seq !== searchSeq) return;
+        const seen = new Set();
+        const results = (Array.isArray(data?.metas) ? data.metas : []).filter(item => {
+          if (!item || typeof item.imdb_id !== 'string' || !/^tt\d{7,10}$/i.test(item.imdb_id)) return false;
+          if (typeof item.name !== 'string' || !item.name.trim()) return false;
+          const id = item.imdb_id.toLowerCase();
+          if (seen.has(id)) return false;
+          seen.add(id);
+          return true;
+        }).map(item => ({
+          imdb_id: item.imdb_id.toLowerCase(),
+          name: item.name.trim().slice(0, 160),
+          year: typeof item.releaseInfo === 'string' ? item.releaseInfo.trim().slice(0, 20) : '',
+          type: kind === 'series' ? 'series' : 'movie'
+        }));
+        if (!results.length) {
+          setMediaStatus(`No matches for “${query}”. Check the spelling, add the year, or use an IMDb ID instead.`);
+          idInput.focus();
+          return;
+        }
+        setMediaStatus('');
+        searchResults = results;
+        openConfirm(results[0]);
+      } catch {
+        if (seq !== searchSeq) return;
+        setMediaStatus('Search failed. Check your connection, or use an IMDb ID instead.');
+      } finally {
+        if (seq === searchSeq) setSearching(false);
+      }
+    }
+
+    function openConfirm(result) {
+      if (!result) return;
+      selectedResult = result;
+      showingOtherMatches = false;
+      confirmStatus.textContent = '';
+      otherMatches.hidden = true;
+      searchAgainButton.hidden = true;
+      renderConfirmResult(result);
+      confirmOverlay.classList.add('show');
+      confirmOverlay.setAttribute('aria-hidden', 'false');
+      confirmYesButton.focus();
+      fetchMediaMeta(result.imdb_id, result.type === 'series' ? 'tv' : 'movie').catch(() => {});
+    }
+
+    function renderConfirmResult(result) {
+      confirmPoster.hidden = false;
+      confirmPosterFallback.hidden = true;
+      confirmPoster.onerror = () => {
+        confirmPoster.hidden = true;
+        confirmPosterFallback.hidden = false;
+      };
+      confirmPoster.onload = () => { confirmPosterFallback.hidden = true; };
+      confirmPoster.src = posterUrl(result.imdb_id, 'medium');
+      confirmTitle.textContent = result.name;
+      confirmMeta.textContent = [result.year, result.type === 'series' ? 'TV Show' : 'Movie'].filter(Boolean).join(' · ');
+      confirmQuestion.textContent = result.type === 'series' ? 'Is this the show you wanted?' : 'Is this the movie you wanted?';
+      if (showingOtherMatches) renderOtherMatches();
+    }
+
+    function renderOtherMatches() {
+      otherMatchesList.replaceChildren();
+      const others = searchResults.filter(item => item.imdb_id !== selectedResult?.imdb_id && !dismissedResults.has(item.imdb_id));
+      others.forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'other-match';
+        const img = document.createElement('img');
+        img.src = posterUrl(item.imdb_id, 'small');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => img.remove());
+        const text = document.createElement('span');
+        const name = document.createElement('strong');
+        name.textContent = item.name;
+        const meta = document.createElement('small');
+        meta.textContent = [item.year, item.type === 'series' ? 'TV Show' : 'Movie'].filter(Boolean).join(' · ');
+        text.append(name, meta);
+        button.append(img, text);
+        button.addEventListener('click', () => {
+          selectedResult = item;
+          confirmStatus.textContent = '';
+          renderConfirmResult(item);
+          fetchMediaMeta(item.imdb_id, item.type === 'series' ? 'tv' : 'movie').catch(() => {});
+          const first = otherMatchesList.querySelector('button');
+          if (first) first.focus(); else searchAgainButton.focus();
+        });
+        otherMatchesList.append(button);
+      });
+      otherMatches.hidden = false;
+      otherMatchesEmpty.hidden = others.length > 0;
+    }
+
+    function confirmNo() {
+      if (!selectedResult) return;
+      dismissedResults.add(selectedResult.imdb_id);
+      showingOtherMatches = true;
+      searchAgainButton.hidden = false;
+      renderOtherMatches();
+      const first = otherMatchesList.querySelector('button');
+      if (first) first.focus(); else searchAgainButton.focus();
+    }
+
+    function closeConfirm(keepFocus = false) {
+      confirmOverlay.classList.remove('show');
+      confirmOverlay.setAttribute('aria-hidden', 'true');
+      confirmStatus.textContent = '';
+      otherMatches.hidden = true;
+      searchAgainButton.hidden = true;
+      selectedResult = null;
+      searchResults = [];
+      showingOtherMatches = false;
+      dismissedResults.clear();
+      if (!keepFocus && !sourceOverlay.classList.contains('show') && !tvOverlay.classList.contains('show') && inputContainer.style.display !== 'none') {
+        idInput.focus();
+      }
+    }
+
+    function returnToSearch() {
+      closeConfirm();
+      idInput.focus();
+      idInput.select();
+    }
+
+    function confirmYes() {
+      if (!selectedResult) return;
+      const result = selectedResult;
+      if (result.type === 'series') {
+        openTvStep(result);
+        return;
+      }
+      pendingPlayback = {
+        mediaId: result.imdb_id,
+        mediaType: 'movie',
+        season: 0,
+        episode: 0,
+        title: result.name,
+        year: result.year,
+        tmdbId: getKnownTmdbId(result.imdb_id, 'movie')
+      };
+      closeConfirm(true);
       openSourcePicker();
+    }
+
+    function openTvStep(result) {
+      tvStepResult = result;
+      tvStatus.textContent = '';
+      confirmOverlay.classList.remove('show');
+      confirmOverlay.setAttribute('aria-hidden', 'true');
+      tvStepPoster.onerror = () => tvStepPoster.removeAttribute('src');
+      tvStepPoster.src = posterUrl(result.imdb_id, 'medium');
+      tvStepTitle.textContent = result.name;
+      tvStepMeta.textContent = [result.year, 'TV Show'].filter(Boolean).join(' · ');
+      tvSelects.hidden = true;
+      tvFallback.hidden = true;
+      tvContinue.disabled = true;
+      tvStepHint.textContent = 'Loading episodes…';
+      tvOverlay.classList.add('show');
+      tvOverlay.setAttribute('aria-hidden', 'false');
+      const seq = ++tvStepLoadSeq;
+      fetchMediaMeta(result.imdb_id, 'tv').then(meta => {
+        if (seq !== tvStepLoadSeq || tvStepResult !== result) return;
+        const videos = Array.isArray(meta.videos) ? meta.videos : [];
+        const seasons = populateTvSelects(videos);
+        if (seasons.size && seasonSelect.options.length && episodeSelect.options.length) {
+          tvSelects.hidden = false;
+          tvFallback.hidden = true;
+          tvStepHint.textContent = 'Choose the season and episode.';
+          tvContinue.disabled = false;
+          seasonSelect.focus();
+        } else {
+          showTvFallback();
+        }
+      }).catch(() => {
+        if (seq !== tvStepLoadSeq || tvStepResult !== result) return;
+        showTvFallback();
+      });
+    }
+
+    function populateTvSelects(videos) {
+      seasonSelect.replaceChildren();
+      episodeSelect.replaceChildren();
+      const seasons = new Map();
+      videos.forEach(video => {
+        const season = Number(video?.season);
+        const episode = Number(video?.episode);
+        if (!Number.isInteger(season) || season < 1 || season > 99 || !Number.isInteger(episode) || episode < 1 || episode > 2000) return;
+        if (!seasons.has(season)) seasons.set(season, []);
+        const name = typeof video.name === 'string' ? video.name.trim().slice(0, 120) : '';
+        seasons.get(season).push({ episode, name });
+      });
+      [...seasons.keys()].sort((a, b) => a - b).forEach(season => {
+        const option = document.createElement('option');
+        option.value = String(season);
+        option.textContent = `Season ${season}`;
+        seasonSelect.append(option);
+      });
+      const wantedSeason = Number(seasonInput.value);
+      if (seasons.has(wantedSeason)) seasonSelect.value = String(wantedSeason);
+      else if (seasons.has(1)) seasonSelect.value = '1';
+      fillEpisodeSelect(seasons, true);
+      seasonSelect.onchange = () => fillEpisodeSelect(seasons, false);
+      return seasons;
+    }
+
+    function fillEpisodeSelect(seasons, useWantedEpisode) {
+      episodeSelect.replaceChildren();
+      const season = Number(seasonSelect.value);
+      const episodes = (seasons.get(season) || []).slice().sort((a, b) => a.episode - b.episode);
+      episodes.forEach(episode => {
+        const option = document.createElement('option');
+        option.value = String(episode.episode);
+        option.textContent = episode.name ? `${episode.episode}. ${episode.name}` : `Episode ${episode.episode}`;
+        episodeSelect.append(option);
+      });
+      if (useWantedEpisode && episodes.length) {
+        const wantedEpisode = Number(episodeInput.value);
+        if (episodes.some(episode => episode.episode === wantedEpisode)) episodeSelect.value = String(wantedEpisode);
+      }
+    }
+
+    function showTvFallback() {
+      tvSelects.hidden = true;
+      tvFallback.hidden = false;
+      const fallbackSeason = Number(seasonInput.value);
+      const fallbackEpisode = Number(episodeInput.value);
+      tvSeasonInput.value = Number.isInteger(fallbackSeason) && fallbackSeason >= 1 && fallbackSeason <= 99 ? fallbackSeason : 1;
+      tvEpisodeInput.value = Number.isInteger(fallbackEpisode) && fallbackEpisode >= 1 && fallbackEpisode <= 2000 ? fallbackEpisode : 1;
+      tvStepHint.textContent = 'Episode list is not available. Enter the season and episode numbers.';
+      tvContinue.disabled = false;
+      tvSeasonInput.focus();
+    }
+
+    function confirmTvChoice() {
+      if (!tvStepResult || tvContinue.disabled) return;
+      let season;
+      let episode;
+      if (!tvSelects.hidden) {
+        season = Number(seasonSelect.value);
+        episode = Number(episodeSelect.value);
+      } else {
+        season = Number(tvSeasonInput.value);
+        episode = Number(tvEpisodeInput.value);
+      }
+      if (!Number.isInteger(season) || season < 1 || season > 99) {
+        tvStatus.textContent = 'Enter a season number from 1 to 99.';
+        return;
+      }
+      if (!Number.isInteger(episode) || episode < 1 || episode > 2000) {
+        tvStatus.textContent = 'Enter an episode number from 1 to 2000.';
+        return;
+      }
+      tvStatus.textContent = '';
+      seasonInput.value = String(season);
+      episodeInput.value = String(episode);
+      pendingPlayback = {
+        mediaId: tvStepResult.imdb_id,
+        mediaType: 'tv',
+        season,
+        episode,
+        title: tvStepResult.name,
+        year: tvStepResult.year,
+        tmdbId: getKnownTmdbId(tvStepResult.imdb_id, 'tv')
+      };
+      tvStepResult = null;
+      tvStepLoadSeq++;
+      tvOverlay.classList.remove('show');
+      tvOverlay.setAttribute('aria-hidden', 'true');
+      openSourcePicker();
+    }
+
+    function closeTvStep(returnToConfirm) {
+      tvStepLoadSeq++;
+      tvStepResult = null;
+      tvStatus.textContent = '';
+      tvOverlay.classList.remove('show');
+      tvOverlay.setAttribute('aria-hidden', 'true');
+      if (returnToConfirm && selectedResult) {
+        renderConfirmResult(selectedResult);
+        confirmOverlay.classList.add('show');
+        confirmOverlay.setAttribute('aria-hidden', 'false');
+        confirmYesButton.focus();
+      } else {
+        closeConfirm();
+      }
     }
 
     function openSourcePicker() {
       if (!pendingPlayback) return;
-      const { mediaId, mediaType, season, episode } = pendingPlayback;
+      const { mediaId, mediaType, season, episode, title, year } = pendingPlayback;
+      const label = title ? `${title}${year ? ` (${year})` : ''}` : mediaId;
       sourceSub.textContent = mediaType === 'tv'
-        ? `Pick a source for ${mediaId}, season ${season}, episode ${episode}.`
-        : `Pick a source for ${mediaId}.`;
+        ? `Pick a source for ${label}, season ${season}, episode ${episode}.`
+        : `Pick a source for ${label}.`;
       sourceStatus.textContent = '';
       sourceOptions.forEach(option => { option.disabled = false; });
       sourceOverlay.classList.add('show');
@@ -678,8 +1353,7 @@
       sourceStatus.textContent = '';
       sourceOptions.forEach(option => { option.disabled = false; });
       pendingPlayback = null;
-      const idInput = document.getElementById('media-id');
-      if (idInput && inputContainer.style.display !== 'none') idInput.focus();
+      if (inputContainer.style.display !== 'none' && !confirmOverlay.classList.contains('show') && !tvOverlay.classList.contains('show')) idInput.focus();
     }
 
     async function playWithSource(source) {
@@ -689,7 +1363,7 @@
         sourceStatus.textContent = '';
         sourceOptions.forEach(option => { option.disabled = true; });
         try {
-          const result = await openVideasy(playback.mediaId, playback.mediaType, playback.season, playback.episode);
+          const result = await openVideasy(playback.mediaId, playback.mediaType, playback.season, playback.episode, playback.tmdbId || 0);
           finishPlayback({ ...playback, source: 'videasy', tmdbId: result.tmdbId });
         } catch {
           sourceOptions.forEach(option => { option.disabled = false; });
@@ -714,9 +1388,12 @@
         saved.episode = entry.episode;
       }
       if (entry.tmdbId) saved.tmdbId = entry.tmdbId;
+      if (entry.title) saved.title = String(entry.title).slice(0, 120);
+      if (entry.year) saved.year = String(entry.year).slice(0, 20);
       siteStorage.setItem('lastWatched', JSON.stringify(saved));
       continueButton.disabled = false;
-      saveRecentMedia(entry.mediaId, entry.mediaType);
+      saveRecentMedia(entry.mediaId, entry.mediaType, entry.title || '');
+      renderContinueInfo();
       closeSourcePicker();
     }
 
@@ -731,19 +1408,19 @@
         return;
       }
 
-      const { mediaId, selectedMediaType } = parsed;
-      if (!mediaId || !['movie', 'tv'].includes(selectedMediaType)) {
+      const { mediaId, selectedMediaType: savedType } = parsed;
+      if (!mediaId || !['movie', 'tv'].includes(savedType)) {
         return alert("Saved item could not be opened.");
       }
       const season = Number.isInteger(parsed.season) && parsed.season > 0 ? parsed.season : 1;
       const episode = Number.isInteger(parsed.episode) && parsed.episode > 0 ? parsed.episode : 1;
       if (parsed.source === 'videasy') {
         try {
-          await openVideasy(mediaId, selectedMediaType, season, episode, Number.isInteger(parsed.tmdbId) ? parsed.tmdbId : 0);
+          await openVideasy(mediaId, savedType, season, episode, Number.isInteger(parsed.tmdbId) ? parsed.tmdbId : 0);
           return;
         } catch { /* Fall back to the original source below. */ }
       }
-      openPlayer(buildVidSrcUrl(mediaId, selectedMediaType, season, episode));
+      openPlayer(buildVidSrcUrl(mediaId, savedType, season, episode));
     }
 
     function openAnime() {
@@ -778,6 +1455,7 @@
         url: url
       }));
       continueButton.disabled = false;
+      renderContinueInfo();
     }
 
     function createAboutBlankWorkspace() {
@@ -829,8 +1507,9 @@
 
     function resetPageToDefault() {
       selectedMediaType = '';
-      mediaStatus.textContent = '';
-      closeSourcePicker();
+      idMode = false;
+      hideDialogs();
+      setMediaStatus('');
       targetIframe.src = "";
       iframeWorkspace.style.display = 'none';
       resetBar.style.display = 'none';
@@ -842,6 +1521,7 @@
       document.getElementById('extrasTriggerContainer').style.display = 'block';
       inputContainer.style.display = 'none';
       tvFields.hidden = true;
+      renderContinueInfo();
 
       extrasPanel.classList.remove('show');
       extrasBtn.classList.remove('active-glow');
@@ -851,7 +1531,10 @@
     }
 
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && sourceOverlay.classList.contains('show')) closeSourcePicker();
+      if (event.key !== 'Escape') return;
+      if (sourceOverlay.classList.contains('show')) { closeSourcePicker(); return; }
+      if (tvOverlay.classList.contains('show')) { closeTvStep(true); return; }
+      if (confirmOverlay.classList.contains('show')) { closeConfirm(); return; }
     });
   </script>
 </body>

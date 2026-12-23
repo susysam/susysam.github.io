@@ -191,7 +191,10 @@ function check(value, message) { assert(value, message); checks++; }
   check(await page.getByRole('button',{name:'Cinecat',exact:true}).getAttribute('onclick').then(text=>text.includes('https://catflix.mov/')), 'Extras destination preserved');
   check(await page.getByRole('button',{name:'MeowTV',exact:true}).count() === 0, 'MeowTV removed from Extras');
   await page.getByRole('button',{name:'Movie',exact:true}).click();
-  await page.getByLabel('IMDb title ID').fill('tt1234567');
+  check(await page.locator('#media-id').getAttribute('aria-label') === 'Movie name', 'movie search accepts a name by default');
+  check(await page.locator('#idModeToggle').isVisible(), 'IMDb ID fallback toggle is visible');
+  await page.locator('#media-id').fill('tt1234567');
+  check(await page.locator('#media-id').getAttribute('aria-label') === 'IMDb title ID', 'pasted IMDb ID switches to ID mode');
   await page.getByRole('button',{name:'Play',exact:true}).click();
   check(await page.getByRole('dialog',{name:'Choose a source'}).isVisible(), 'source picker opens after Play');
   check(await page.locator('.source-option').count() === 2, 'two numbered sources offered');
