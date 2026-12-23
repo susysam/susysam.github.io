@@ -448,7 +448,7 @@
         <button class="button" onclick="selectMedia('movie')">Movie</button>
         <button class="button" onclick="selectMedia('tv')">TV Show</button>
         <button class="button" onclick="openAnime()">Anime</button>
-        <button class="button" id="continueButton" onclick="continueWatching()">Continue Watching</button>
+        <button class="button" id="continueButton" onclick="continueWatching()" hidden>Continue Watching</button>
       </div>
       <p class="continue-info" id="continueInfo" hidden></p>
 
@@ -660,7 +660,6 @@
     const recentMediaKey = 'recentImdbMedia';
     const maxRecentMedia = 10;
 
-    continueButton.disabled = !readLastWatched();
     renderContinueInfo();
     getRecentMedia();
 
@@ -683,6 +682,8 @@
 
     function renderContinueInfo() {
       const last = readLastWatched();
+      // Hide Continue Watching completely until a valid saved item exists.
+      continueButton.hidden = !last;
       const label = last?.type === 'standard' && last.title
         ? `Continue Watching: ${last.title}${last.year ? ` (${last.year})` : ''}`
         : '';
@@ -690,12 +691,17 @@
       continueInfo.hidden = !label || standardAppContent.style.display === 'none' || topButtons.style.display === 'none';
     }
 
+    function refreshHistoryUI() {
+      renderContinueInfo();
+      renderRecommendations();
+    }
+
     window.addEventListener('storage', event => {
-      if (event.key === null || ['lastWatched', recentMediaKey].includes(event.key)) {
-        continueButton.disabled = !readLastWatched();
-        renderContinueInfo();
-        renderRecommendations();
-      }
+      if (event.key === null || ['lastWatched', recentMediaKey].includes(event.key)) refreshHistoryUI();
+    });
+    window.addEventListener('site-storage-write', event => {
+      const key = event.detail?.key;
+      if (key == null || ['lastWatched', recentMediaKey].includes(key)) refreshHistoryUI();
     });
 
     function setMediaStatus(text, info = false) {
@@ -894,7 +900,6 @@
         const last = JSON.parse(siteStorage.getItem('lastWatched') || 'null');
         if (last?.type === 'standard' && last.mediaId === mediaId && last.selectedMediaType === mediaType) {
           siteStorage.removeItem('lastWatched');
-          continueButton.disabled = true;
         }
       } catch { /* Keep the saved list usable if older data is malformed. */ }
       renderContinueInfo();
@@ -1391,7 +1396,6 @@
       if (entry.title) saved.title = String(entry.title).slice(0, 120);
       if (entry.year) saved.year = String(entry.year).slice(0, 20);
       siteStorage.setItem('lastWatched', JSON.stringify(saved));
-      continueButton.disabled = false;
       saveRecentMedia(entry.mediaId, entry.mediaType, entry.title || '');
       renderContinueInfo();
       closeSourcePicker();
@@ -1400,8 +1404,8 @@
     async function continueWatching() {
       const parsed = readLastWatched();
       if (!parsed) {
-        continueButton.disabled = true;
-        return alert("No valid saved item to open yet.");
+        renderContinueInfo();
+        return;
       }
       if (parsed.type === 'external') {
         loadExternalSite(parsed.url);
@@ -1454,7 +1458,6 @@
         type: 'external',
         url: url
       }));
-      continueButton.disabled = false;
       renderContinueInfo();
     }
 

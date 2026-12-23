@@ -77,6 +77,8 @@ let browser, server;
   await page.goto(base + '/movie+tv.html');
   assert.equal(await page.title(), 'Entertainment Player');
   assert.equal(await page.locator('.source-overlay.show').count(), 0);
+  assert.equal(await page.locator('#continueButton').evaluate(el => el.hidden), true);
+  assert.equal(await page.locator('#continueInfo').isVisible(), false);
 
   await page.getByRole('button', { name: 'Extras', exact: true }).click();
   assert.equal(await page.getByRole('button', { name: 'MeowTV', exact: true }).count(), 0);
@@ -109,6 +111,7 @@ let browser, server;
   await popup.frameLocator('#playerFrame').getByText('Test player ready').waitFor();
   assert.equal(await popup.locator('#directLink').getAttribute('href'), 'https://vidsrc.sh/embed/movie?imdb=tt1234567');
   await popup.close();
+  assert.equal(await page.locator('#continueButton').evaluate(el => !el.hidden && !el.disabled), true);
 
   popupEvent = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -150,12 +153,26 @@ let browser, server;
 
   // Continue Watching reopens the saved source and episode.
   await page.reload();
+  assert.equal(await page.getByRole('button', { name: 'Continue Watching', exact: true }).isVisible(), true);
   popupEvent = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Continue Watching', exact: true }).click();
   popup = await popupEvent;
   await popup.locator('#playerFrame').waitFor();
   assert.equal(await popup.locator('#playerFrame').getAttribute('src'), videasyTv);
   await popup.close();
+
+  // Removing history hides Continue Watching; saving history again shows it without a reload.
+  const savedHistory = await page.evaluate(() => localStorage.getItem('lastWatched'));
+  await page.evaluate(() => window.siteStorage.setItem('lastWatched', JSON.stringify({
+    type: 'standard', mediaId: 'tt0903747', selectedMediaType: 'tv', season: 1, episode: 1, source: 'vidsrc', title: 'Breaking Bad', year: '2008'
+  })));
+  assert.match(await page.locator('#continueInfo').innerText(), /Continue Watching: Breaking Bad \(2008\)/);
+  assert.equal(await page.getByRole('button', { name: 'Continue Watching', exact: true }).isVisible(), true);
+  await page.evaluate(() => window.siteStorage.removeItem('lastWatched'));
+  assert.equal(await page.locator('#continueButton').evaluate(el => el.hidden), true);
+  assert.equal(await page.locator('#continueInfo').isVisible(), false);
+  await page.evaluate(history => window.siteStorage.setItem('lastWatched', history), savedHistory);
+  assert.equal(await page.getByRole('button', { name: 'Continue Watching', exact: true }).isVisible(), true);
 
   // Name search: confirmation shows poster, title, year and question.
   await page.getByRole('button', { name: 'Movie', exact: true }).click();
@@ -209,6 +226,14 @@ let browser, server;
   await page.locator('.recommendation').first().waitFor();
   assert.equal(await page.locator('.recommendation strong').first().innerText(), 'Home Alone');
   assert.equal(await page.locator('.recommendation .recommendation-poster').first().getAttribute('src'), 'https://images.metahub.space/poster/small/tt0099785/img');
+
+  // Removing the saved title clears history and hides Continue Watching after reload.
+  await page.locator('.recommendation-remove').first().click();
+  assert.equal(await page.evaluate(() => localStorage.getItem('lastWatched')), null);
+  assert.equal(await page.locator('#continueButton').evaluate(el => el.hidden), true);
+  await page.reload();
+  assert.equal(await page.locator('#continueButton').isVisible(), false);
+  await page.getByRole('button', { name: 'Movie', exact: true }).click();
 
   // Missing results show an error and keep the text for a retry.
   await page.getByLabel('Movie name', { exact: true }).fill('nothing here');
@@ -337,7 +362,7 @@ let browser, server;
   await secondPopup.close();
   assert.equal(await page.evaluate(() => openAboutBlankWindow('javascript:alert(1)')), false);
   assert.equal(await context.pages().length, 1);
-  console.log('PASS: Movie playback source picker (VidSrc + Videasy), name search and confirmation (poster, title, year, Yes/No/X), other matches without repeats, TV season/episode dropdowns and fallback, IMDb ID/link fallback, Continue Watching source/title/poster restore, Extras inline/popup, opener isolation and unsafe-URL rejection. Test providers only.');
+  console.log('PASS: Movie playback source picker (VidSrc + Videasy), name search and confirmation (poster, title, year, Yes/No/X), other matches without repeats, TV season/episode dropdowns and fallback, IMDb ID/link fallback, Continue Watching hidden without history and auto-shown with history, source/title/poster restore, Extras inline/popup, opener isolation and unsafe-URL rejection. Test providers only.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   await browser?.close(); server?.close();
 });

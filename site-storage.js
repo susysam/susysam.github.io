@@ -122,19 +122,19 @@
       }
       .navbar.icons-on a.nav-feature-link {
         padding: 0 !important;
-        width: 60px !important;
-        height: 60px !important;
-        min-width: 60px !important;
-        border-radius: 12px !important;
+        width: 56px !important;
+        height: 56px !important;
+        min-width: 56px !important;
+        border-radius: 16px !important;
         overflow: hidden;
         background: transparent !important;
       }
       .navbar.icons-on a.nav-feature-link:hover {
-        box-shadow: none;
+        box-shadow: 0 0 0 3px var(--nav-ring, rgba(108,11,169,.28)), 0 10px 22px rgba(30,20,60,.24);
       }
       .navbar .nav-link-icon {
-        width: 60px;
-        height: 60px;
+        width: 56px;
+        height: 56px;
         object-fit: contain;
         display: none !important;
         pointer-events: none;

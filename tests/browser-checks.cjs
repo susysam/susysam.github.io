@@ -90,9 +90,10 @@ function check(value, message) { assert(value, message); checks++; }
   check(await page.locator('.navbar.icons-on .nav-feature-link').evaluateAll(links=>links.length===3 && links.every(link=>{
     const image=link.querySelector('img');
     const style=getComputedStyle(link);
-    return image?.complete && image.naturalWidth>0 && link.clientWidth===60 && link.clientHeight===60 &&
-      style.borderRadius==='12px' && style.overflow==='hidden' && style.backgroundColor==='rgba(0, 0, 0, 0)';
+    return image?.complete && image.naturalWidth>0 && link.clientWidth===56 && link.clientHeight===56 &&
+      style.borderRadius==='16px' && style.overflow==='hidden' && style.backgroundColor==='rgba(0, 0, 0, 0)';
   })), 'navigation icons share one rounded square without extra backgrounds');
+  check(await page.locator('.navbar.icons-on .site-settings-gear').evaluate(el=>{const box=el.getBoundingClientRect();return box.width===56 && box.height===56 && getComputedStyle(el).borderRadius==='16px';}), 'settings gear aligns with the icon tiles');
   check(await page.locator('.page-sync-footer').isHidden(), 'cloud account has no home sync message');
   check(await page.locator('[data-account-logout]').evaluate(el=>getComputedStyle(el).backgroundColor) !== await page.locator('.navbar a').first().evaluate(el=>getComputedStyle(el).backgroundColor), 'logout color differs from navigation');
   check(await page.locator('[data-timezone-select]').count() === 0, 'Home clock is display-only');
@@ -185,6 +186,7 @@ function check(value, message) { assert(value, message); checks++; }
   await blankPopup.close();
   await page.goto(base+'/movie+tv.html');
   check(await page.title() === 'Entertainment Player', 'movie page keeps its original title');
+  check(await page.locator('#continueButton').isHidden(), 'Continue Watching is hidden without watch history');
   check(await page.locator('#mediaStatus').evaluate(el=>el.getAttribute('role')==='alert' && !el.hasAttribute('aria-live')), 'movie status uses alert without a conflicting polite setting');
   await page.getByRole('button',{name:'Extras',exact:true}).click();
   check(await page.getByRole('button',{name:'Cinecat',exact:true}).isVisible(), 'original secret destination retained in Extras');

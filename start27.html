@@ -40,6 +40,9 @@
 
       --accent: #6C0BA9;
       --accent2: #4F0672;
+      --accent-soft: rgba(108,11,169,.10);
+      --nav-ring: rgba(108,11,169,.28);
+      --nav-shadow: 0 10px 22px rgba(30,20,60,.24);
 
       --card: rgba(255, 255, 255, 0.75);
       --border: rgba(0,0,0,0.10);
@@ -53,6 +56,12 @@
       --bg: #0f1116;
       --text: #f2f4f8;
       --muted: rgba(242,244,248,0.68);
+
+      --accent: #8B5CF6;
+      --accent2: #7C4DEB;
+      --accent-soft: rgba(139,92,246,.16);
+      --nav-ring: rgba(167,139,250,.42);
+      --nav-shadow: 0 10px 24px rgba(0,0,0,.55);
 
       --card: rgba(25,28,36,.72);
       --border: rgba(255,255,255,0.12);
@@ -101,53 +110,119 @@
       right: 20px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
       justify-content: flex-end;
       max-width: calc(100vw - 40px);
     }
 
+    /* Shared shape for the navigation controls in words mode. */
     .navbar a.nav-feature-link {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      padding: 10px 18px;
-      font-size: 15px;
+      gap: 8px;
+      height: 46px;
+      padding: 0 18px;
+      font-size: 14px;
       font-weight: 600;
+      line-height: 1;
+      letter-spacing: .01em;
+      white-space: nowrap;
       background-color: var(--accent);
       color: white;
       text-decoration: none;
-      border-radius: 12px;
-      transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15,15,30,.16);
+      transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
       cursor: pointer;
       user-select: none;
     }
     .navbar a.nav-feature-link:hover {
       background-color: var(--accent2);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(108, 11, 169, 0.25);
+      box-shadow: 0 6px 16px var(--nav-ring);
     }
+    .navbar a.nav-feature-link:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 2px rgba(15,15,30,.16);
+    }
+
+    /* Account and logout buttons share the same height and corners. */
+    .home-page .navbar .account-entry-button,
+    .home-page .navbar [data-account-logout] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      min-height: 46px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15,15,30,.16);
+      transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .home-page .navbar .account-entry-button:hover,
+    .home-page .navbar [data-account-logout]:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15,15,30,.24);
+    }
+    .home-page .navbar .account-entry-button:active,
+    .home-page .navbar [data-account-logout]:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 2px rgba(15,15,30,.16);
+    }
+
+    /* Settings gear: one rounded tile, same height as the text buttons. */
+    .home-page .navbar .site-settings-gear {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      padding: 0;
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(15,15,30,.08);
+      transition: background-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .home-page .navbar .site-settings-gear:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--nav-ring);
+    }
+    .home-page .navbar .site-settings-gear:active { transform: translateY(0); }
+    .home-page .navbar .site-settings-gear svg { width: 22px; height: 22px; }
+    :root.dark .home-page .navbar .site-settings-gear { background: rgba(139,92,246,.16); color: #d9a9ff; }
+    :root.dark .home-page .navbar .site-settings-gear:hover { background: rgba(139,92,246,.24); color: #d9a9ff; }
 
     /* ── Icon Mode (On = Images, Off = Words) ── */
     .navbar.icons-on a.nav-feature-link {
       padding: 0 !important;
-      width: 60px !important;
-      height: 60px !important;
-      min-width: 60px !important;
+      width: 56px !important;
+      height: 56px !important;
+      min-width: 56px !important;
       border: 0;
-      border-radius: 12px !important;
+      border-radius: 16px !important;
       overflow: hidden;
       background: transparent !important;
+      box-shadow: 0 4px 12px rgba(30,20,60,.18);
     }
 
     .navbar.icons-on a.nav-feature-link:hover {
-      box-shadow: none;
       transform: translateY(-2px);
+      box-shadow: 0 0 0 3px var(--nav-ring), var(--nav-shadow);
     }
+    .navbar.icons-on a.nav-feature-link:active {
+      transform: translateY(0);
+      box-shadow: 0 0 0 2px var(--nav-ring), 0 2px 6px rgba(30,20,60,.18);
+    }
+    :root.dark .navbar.icons-on a.nav-feature-link { box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+    :root.dark .navbar.icons-on a.nav-feature-link:hover { box-shadow: 0 0 0 3px var(--nav-ring), var(--nav-shadow); }
+    :root.dark .navbar.icons-on a.nav-feature-link:active { box-shadow: 0 0 0 2px var(--nav-ring), 0 2px 6px rgba(0,0,0,.4); }
 
     .nav-link-icon {
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       object-fit: contain;
       display: none !important;
       pointer-events: none;
@@ -156,6 +231,15 @@
     .navbar.icons-on .nav-link-icon {
       display: block !important;
     }
+
+    /* Match the gear tile to the icon tiles in icon mode. */
+    .home-page .navbar.icons-on .site-settings-gear {
+      width: 56px;
+      height: 56px;
+      flex-basis: 56px;
+      border-radius: 16px;
+    }
+    .home-page .navbar.icons-on .site-settings-gear svg { width: 24px; height: 24px; }
 
     /* Crop the padding baked into each image to fill the shared rounded square. */
     .nav-link-icon[data-fallback-type="games"] { scale: 1.34; }
@@ -172,6 +256,13 @@
 
     .navbar:not(.icons-on) .nav-link-text {
       display: inline !important;
+    }
+
+    @media (max-width: 520px) {
+      .home-page .navbar { gap: 10px; }
+      .navbar a.nav-feature-link { padding: 0 15px; }
+      .home-page .navbar .account-entry-button,
+      .home-page .navbar [data-account-logout] { padding: 0 14px; }
     }
 
     #placeholder {
