@@ -4,8 +4,15 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Workspace Screen</title>
-  <link rel="icon" href="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Google_Classroom_Logo.svg/2372px-Google_Classroom_Logo.svg.png" type="image/png" />
+  <title>Tabs | susysam</title>
+  <meta name="description" content="Open any website in a tab, an about:blank window, or a laptop-style preview, and keep up to six saved links for quick access.">
+  <link rel="canonical" href="https://susysam.github.io/tabs.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="susysam">
+  <meta property="og:title" content="Tabs | susysam">
+  <meta property="og:description" content="Open any website in a tab, an about:blank window, or a preview, and save up to six quick links.">
+  <meta property="og:url" content="https://susysam.github.io/tabs.html">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
 
   <script>
     (function () {
@@ -86,6 +93,18 @@
     body > * {
       position: relative;
       z-index: 1;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     /* Safe visibility even when Performance Mode disables CSS animations */
@@ -349,6 +368,11 @@
       background: rgba(108, 11, 169, 0.08);
     }
     .saved-link-card:active { transform: translateY(1px); }
+    .saved-link-card:focus-visible,
+    .saved-link-action-btn:focus-visible {
+      outline: 2px solid #a35ce0;
+      outline-offset: 2px;
+    }
 
     .saved-link-card strong {
       font-size: 14px;
@@ -590,6 +614,8 @@
       <a href="/settings.html" class="site-settings-gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4l.5 2.2c.6.2 1.2.4 1.7.7l1.9-1.2 2.8 2.8-1.2 1.9c.3.5.5 1.1.7 1.7L22 10v4l-2.2.5c-.2.6-.4 1.2-.7 1.7l1.2 1.9-2.8 2.8-1.9-1.2c-.5.3-1.1.5-1.7.7L14 22h-4l-.5-2.2c-.6-.2-1.2-.4-1.7-.7l-1.9 1.2-2.8-2.8 1.2-1.9c-.3-.5-.5-1.1-.7-1.7L2 14v-4l2.2-.5c.2-.6.4-1.2.7-1.7L3.7 5.9l2.8-2.8 1.9 1.2c.5-.3 1.1-.5 1.7-.7L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></a>
     </nav>
 
+    <h1 class="visually-hidden">Tabs</h1>
+
     <label for="searchInput" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Website URL</label>
     <input
       type="url"
@@ -606,7 +632,7 @@
       <button class="action-button preview" type="button" onclick="renderVirtualUrl()">Open in Preview</button>
     </div>
 
-    <p class="status-message" id="statusMessage" role="alert" aria-live="polite"></p>
+    <p class="status-message" id="statusMessage" role="status"></p>
 
     <!-- ─── SAVED / RECOMMENDED LINKS SECTION ─── -->
     <section class="saved-links-section" aria-label="Saved Links">
@@ -623,6 +649,7 @@
             type="text"
             id="savedLinkTitle"
             class="saved-input"
+            aria-label="Saved link title"
             placeholder="Link title (e.g. YouTube)"
             maxlength="50"
             onkeydown="if (event.key === 'Enter') handleSaveLink()"
@@ -631,12 +658,13 @@
             type="url"
             id="savedLinkUrl"
             class="saved-input"
+            aria-label="Saved link URL"
             placeholder="Paste link here (e.g. https://...)"
             onkeydown="if (event.key === 'Enter') handleSaveLink()"
           />
         </div>
         <div class="saved-form-bottom">
-          <span class="saved-status-msg" id="savedStatusMsg" role="alert" aria-live="polite"></span>
+          <span class="saved-status-msg" id="savedStatusMsg" role="status"></span>
           <button class="saved-save-btn" id="saveLinkBtn" type="button" onclick="handleSaveLink()">+ Save Link</button>
         </div>
       </div>
@@ -677,7 +705,7 @@
   </main>
 
   <script>
-    const SECRET_MOVIE_URL = 'https://zstream.mov/';
+    const SECRET_MOVIE_URL = 'https://catflix.mov/';
     let loadTimer = null;
     let fallbackGlobalUrl = '';
     let previewRequestId = 0;
@@ -815,7 +843,7 @@
       hideLoader();
       document.getElementById('errorModule').style.display = 'none';
       document.getElementById('errorModule').setAttribute('aria-hidden', 'true');
-      showStatus('Preview loaded. If the site blocks embeds and appears blank, use About:Blank or Open Site.');
+      showStatus('Preview finished loading. If it looks blank, the site may block embedding. Use About:Blank or Open Site.');
     }
 
     function hideLoader() {
@@ -852,6 +880,12 @@
     }
 
     function openInAboutBlank(url) {
+      const verifiedUrl = getValidUrl(url);
+      if (!verifiedUrl) {
+        showStatus('Please enter a valid website address (e.g., wikipedia.org).');
+        return;
+      }
+
       const blankWindow = window.open('about:blank', '_blank');
 
       if (!blankWindow) {
@@ -860,6 +894,8 @@
       }
 
       try {
+        // Keep the new workspace from keeping a handle to the signed-in site.
+        blankWindow.opener = null;
         blankWindow.document.open();
         blankWindow.document.write(
           '<!doctype html><html><head><title>Workspace</title><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -876,14 +912,14 @@
 
         const directLink = blankWindow.document.getElementById('directLink');
         const siteFrame = blankWindow.document.getElementById('siteFrame');
-        directLink.href = url;
-        siteFrame.src = url;
+        directLink.href = verifiedUrl;
+        siteFrame.src = verifiedUrl;
 
         if (typeof startDirectLinkCountdown === 'function') {
           try { startDirectLinkCountdown(directLink, directLink.parentElement, siteFrame, 7); } catch {}
         }
       } catch {
-        blankWindow.location.replace(url);
+        blankWindow.location.replace(verifiedUrl);
       }
     }
 
@@ -898,7 +934,18 @@
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          return parsed.filter(item => item && typeof item.url === 'string' && item.url.trim());
+          // Accept only http or https links, including links from cloud sync or backups.
+          // Invalid entries stay out of the list; storage is not rewritten until the user saves or deletes.
+          return parsed.map((item, index) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+            const url = getValidUrl(item.url);
+            if (!url) return null;
+            const title = typeof item.title === 'string' && item.title.trim()
+              ? item.title.trim().slice(0, 50)
+              : deriveFriendlyTitle(url);
+            const id = typeof item.id === 'string' && item.id ? item.id : 'legacy-' + index;
+            return { id, title, url };
+          }).filter(Boolean);
         }
       } catch (e) {
         console.warn('Failed to parse saved links:', e);
@@ -1015,8 +1062,13 @@
     }
 
     function openSavedLink(url) {
-      document.getElementById('searchInput').value = url;
-      openInAboutBlank(url);
+      const verifiedUrl = getValidUrl(url);
+      if (!verifiedUrl) {
+        showStatus('This saved link is not a valid http or https address.');
+        return;
+      }
+      document.getElementById('searchInput').value = verifiedUrl;
+      openInAboutBlank(verifiedUrl);
     }
 
     function renderSavedLinks() {

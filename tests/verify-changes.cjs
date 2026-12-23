@@ -23,6 +23,9 @@ function harness(initial = {}, failValue) {
  h=harness();await h.load({format:'susysam-backup',version:1,data:{youtube_saved_videos:savedVideos}});assert.equal(h.store.get('youtube_saved_videos'),savedVideos);assert(h.reloaded());
  await h.controls.get('deleteAllDataBtn').click();assert.equal(h.store.get('youtube_saved_videos'),undefined);
  h=harness();await h.load({format:'susysam-backup',version:1,data:{youtube_saved_videos:'[{"id":"bad","title":"Invalid"}]'}});assert(!h.reloaded());
+ const savedLinks=JSON.stringify([{id:'a',title:'Example',url:'https://example.com/'}]);
+ h=harness();await h.load({format:'susysam-backup',version:1,data:{tabs_saved_links:savedLinks}});assert.equal(h.store.get('tabs_saved_links'),savedLinks);assert(h.reloaded());
+ h=harness({theme:'light'});await h.load({format:'susysam-backup',version:1,data:{tabs_saved_links:'[{"id":"a","title":"Bad","url":"javascript:alert(1)"}]'}});assert.equal(h.store.get('tabs_saved_links'),undefined);assert(!h.reloaded());
  const crypto=require('crypto').webcrypto; const data=new Map();
  const ctx={crypto,TextEncoder,Uint8Array,window:{},siteStorage:{getItem:k=>data.get(k)??null,setItem:()=>false,removeItem:()=>true}};
  vm.runInNewContext(fs.readFileSync('local-profile.js','utf8'),ctx);await ctx.window.localProfile.ready;

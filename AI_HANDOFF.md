@@ -43,7 +43,7 @@ Publication is prepared atop the fetched remote main using a separate Git index,
 | `site-data.js` | Version-1 JSON backups, import rollback, history deletion, all-site-data deletion, timezone validation. |
 | `time-preferences.js`, `site-clock.js` | Valid IANA timezone preferences and Intl daylight-saving-aware clock. Default America/New_York; Settings-only selector; display-only Home clock. |
 | `site-appearance.js`, `site-navigation.css` | Existing theme/color/background/performance behavior and purple Home buttons. |
-| `games.html`, `tabs.html`, `movie+tv.html` | Games/artwork, saved links, viewing history/Extras. A1R still opens games.html; duplicate Secret Movie button removed from Tabs, original zstream.mov destination remains in Extras as Cinecat. |
+| `games.html`, `tabs.html`, `movie+tv.html` | Games/artwork, saved links, viewing history/Extras. A1R still opens games.html; duplicate Secret Movie button removed from Tabs, the Cinecat destination (https://catflix.mov/) remains in Extras. |
 | `firestore.rules` | Owner UID restrictions, schema/version fields, new optional bounded `timeZone`. Must be published before new timezone cloud writes. |
 | `scripts/build-site.mjs`, `firebase.json`, `.firebaserc` | 28-file public build in dist, explicit Firebase site/project, Hosting-only predeploy. |
 | `.github/workflows/static.yml` | Existing Pages workflow now prepared to check/build the public dist. Not pushed. |

@@ -7,6 +7,13 @@ export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 export const MAX_CLOUD_BYTES = 900000;
 export const canonical = data => JSON.stringify(Object.fromEntries(Object.entries(data).sort(([a], [b]) => a.localeCompare(b))));
 export const sameData = (a, b) => canonical(a) === canonical(b);
+const validSavedUrl = value => {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+  } catch { return false; }
+};
 
 export function validateData(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid saved data.');
@@ -19,8 +26,17 @@ export function validateData(data) {
       const url = new URL(value);
       if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Invalid background URL.');
     }
-    if (['customBackgroundPresets', 'customGames', 'tabs_saved_links', 'recentImdbMedia'].includes(key)) {
+    if (['customBackgroundPresets', 'customGames', 'recentImdbMedia'].includes(key)) {
       if (!Array.isArray(JSON.parse(value))) throw new Error('Invalid saved list.');
+    }
+    if (key === 'tabs_saved_links') {
+      const links = JSON.parse(value);
+      if (!Array.isArray(links) || links.some(link => !link || typeof link !== 'object' || Array.isArray(link) ||
+          !validSavedUrl(link.url) ||
+          (link.title !== undefined && typeof link.title !== 'string') ||
+          (link.id !== undefined && typeof link.id !== 'string'))) {
+        throw new Error('Invalid saved links.');
+      }
     }
     if (key === 'youtube_saved_videos') {
       const videos = JSON.parse(value);

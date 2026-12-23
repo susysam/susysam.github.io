@@ -4,9 +4,16 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Games + Apps</title>
+  <title>Games + Apps | susysam</title>
+  <meta name="description" content="Play Minecraft and A1R in the browser, open the YouTube player, or add your own favorite games and web apps.">
+  <link rel="canonical" href="https://susysam.github.io/games.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="susysam">
+  <meta property="og:title" content="Games + Apps | susysam">
+  <meta property="og:description" content="Play games in the browser, open the YouTube player, or add your own favorite games and web apps.">
+  <meta property="og:url" content="https://susysam.github.io/games.html">
   <link rel="icon" href="https://em-content.zobj.net/source/google/387/video-game_1f3ae.png" type="image/png"/>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 
   <script>
     (function () {
@@ -22,7 +29,7 @@
     :root {
       --bg: #0d0d14;
       --text: #f0f0ff;
-      --muted: rgba(200,200,255,.55);
+      --muted: rgba(200,200,255,.62);
       --card: rgba(255,255,255,.04);
       --card-hover: rgba(255,255,255,.08);
       --border: rgba(255,140,0,.25);
@@ -83,6 +90,8 @@
 
     .header-title {
       font-family: 'Bangers', cursive;
+      font-weight: 400;
+      margin: 0;
       font-size: 32px;
       letter-spacing: 3px;
       background: linear-gradient(135deg, #ff8c00, #ff3300);
@@ -598,21 +607,22 @@
 
   <header>
     <a class="site-home-button" href="/start27.html">Home</a>
-    <span class="header-title">GAMES + APPS</span>
+    <h1 class="header-title">GAMES + APPS</h1>
     <div class="header-right">
       <span class="game-count" id="gameCount">3 applications</span>
       <a href="/settings.html" class="site-settings-gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4l.5 2.2c.6.2 1.2.4 1.7.7l1.9-1.2 2.8 2.8-1.2 1.9c.3.5.5 1.1.7 1.7L22 10v4l-2.2.5c-.2.6-.4 1.2-.7 1.7l1.2 1.9-2.8 2.8-1.9-1.2c-.5.3-1.1.5-1.7.7L14 22h-4l-.5-2.2c-.6-.2-1.2-.4-1.7-.7l-1.9 1.2-2.8-2.8 1.2-1.9c-.3-.5-.5-1.1-.7-1.7L2 14v-4l2.2-.5c.2-.6.4-1.2.7-1.7L3.7 5.9l2.8-2.8 1.9 1.2c.5-.3 1.1-.5 1.7-.7L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></a>
     </div>
   </header>
 
+  <main>
   <div class="search-wrap">
-    <input type="text" class="search-input" id="searchInput" placeholder="Search games &amp; apps…" oninput="filterGames()">
+    <input type="text" class="search-input" id="searchInput" aria-label="Search games and apps" placeholder="Search games &amp; apps…" oninput="filterGames()">
   </div>
 
   <h2 class="section-label" id="gamesHeading">Games</h2>
   <div class="games-container" id="gamesContainer">
 
-    <div class="game-card" data-name="minecraft">
+    <div class="game-card" data-name="minecraft" data-game-link="https://xlegends.github.io/server-gxmehub/">
       <div class="card-thumb-wrap">
         <img class="card-thumb" src="/images/mc.png" alt="Minecraft" onerror="this.onerror=null;this.src=window.GAME_PLACEHOLDER_SVG;">
       </div>
@@ -622,7 +632,7 @@
       </div>
     </div>
 
-    <div class="game-card" data-name="a1r">
+    <div class="game-card" data-name="a1r" data-game-link="https://freeleo27.github.io/games.html">
       <div class="card-thumb-wrap">
         <img class="card-thumb" src="/images/A1R.png" alt="A1R" onerror="this.onerror=null;this.src=window.GAME_PLACEHOLDER_SVG;">
       </div>
@@ -665,8 +675,8 @@
         <span id="addIcon">＋</span> Add Custom Application
       </button>
       <div class="add-inputs" id="addInputs">
-        <input type="text" id="gameName" placeholder="Application name…" maxlength="60">
-        <input type="url" id="gameLink" placeholder="Application URL (https://…)">
+        <input type="text" id="gameName" aria-label="Application name" placeholder="Application name…" maxlength="60">
+        <input type="url" id="gameLink" aria-label="Application URL" placeholder="Application URL (https://…)">
         <button class="add-submit" type="button" onclick="promptApplicationType()">Add Application</button>
       </div>
       <div class="type-choice-box" id="typeChoiceBox" role="region" aria-label="Choose application category">
@@ -680,6 +690,7 @@
       </div>
     </div>
   </div>
+  </main>
 
   <script>
     // Self-contained SVG Placeholders for Games and Apps
@@ -743,9 +754,11 @@
       if (!url) return alert('Please use a valid http or https URL.');
       const win = window.open('about:blank', '_blank');
       if (!win) return alert('Popup blocked. Please allow popups for this site.');
+      // Keep the new window from keeping a handle to the signed-in site.
+      win.opener = null;
 
       win.document.open();
-      win.document.write('<!doctype html><html><head><title>Application</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif}nav{height:40px;display:flex;align-items:center;justify-content:center;background:#15151f}a{color:#ffab43}iframe{border:0;width:100%;height:calc(100% - 40px);display:block}</style></head><body><nav><a id="directLink">Open directly if the preview is blank</a></nav><iframe id="gameFrame" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe></body></html>');
+      win.document.write('<!doctype html><html><head><title>Application</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif}nav{height:40px;display:flex;align-items:center;justify-content:center;background:#15151f}a{color:#ffab43}iframe{border:0;width:100%;height:calc(100% - 40px);display:block}</style></head><body><nav><a id="directLink">Open directly if the preview is blank</a></nav><iframe id="gameFrame" title="Application" allowfullscreen sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock"></iframe></body></html>');
       win.document.close();
       const directLink = win.document.getElementById('directLink');
       const gameFrame = win.document.getElementById('gameFrame');
@@ -838,6 +851,7 @@
       card.className = category === 'app' ? 'app-card' : 'game-card';
       card.dataset.customGame = 'true';
       card.dataset.name = item.name.toLowerCase();
+      if (category === 'game') card.dataset.gameLink = item.link;
       card.style.animationDelay = '0s';
 
       const thumbWrap = document.createElement('div');
@@ -955,6 +969,13 @@
       customGames.forEach(renderCustomGame);
       updateGameCount();
       filterGames();
+    });
+
+    // The whole game card opens the game; its own buttons keep their behavior.
+    document.getElementById('gamesContainer').addEventListener('click', event => {
+      const card = event.target.closest('.game-card[data-game-link]');
+      if (!card || event.target.closest('button, a')) return;
+      openGame(card.dataset.gameLink);
     });
 
     loadCustomGames();

@@ -1,8 +1,10 @@
-# Firebase Hosting preparation — not deployed
+# Firebase Hosting
 
-Checked October 25, 2026. GitHub Pages remains the primary site at https://susysam.github.io. This update, the Hosting configuration, and the timezone rules change are local only. No Firebase deployment or new workflow was enabled.
+> **Status — December 23, 2026:** Firebase Hosting is live at https://susysam-2ae6e.web.app/ and https://susysam-2ae6e.firebaseapp.com/ alongside GitHub Pages. Both hosts stay available; neither redirects to the other. `scripts/build-site.mjs` now publishes 37 public files (including `favicon.ico`, `images/favicon.png`, `robots.txt` and `sitemap.xml`). The headers in `firebase.json` (nosniff, Referrer-Policy, Cache-Control) are live. No CSP, `X-Frame-Options` or `Permissions-Policy` is enforced yet.
+>
+> The sections below are the original preparation notes from October 25, 2026, kept as history. Statements such as "not deployed", the 404 findings and "28 public files" describe that date, not the current site.
 
-## Findings
+## Findings (October 25, 2026)
 
 - Before this work there was no `firebase.json`, `.firebaserc`, Hosting build directory, or Firebase deployment workflow. The existing GitHub Actions workflow deployed the repository to Pages.
 - Both `https://susysam-2ae6e.web.app/` and `https://susysam-2ae6e.firebaseapp.com/` returned HTTP 404 with **Site Not Found** during a public HTTP check. Neither currently serves SUSYSAM.

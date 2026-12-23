@@ -25,8 +25,17 @@
       if (key === 'backgroundUrl' && item && !/^#[0-9a-f]{6}$/i.test(item) && !siteHttpUrl(item)) {
         throw new Error('Invalid background URL.');
       }
-      if (['customBackgroundPresets', 'customGames', 'tabs_saved_links', 'recentImdbMedia'].includes(key) &&
+      if (['customBackgroundPresets', 'customGames', 'recentImdbMedia'].includes(key) &&
           !Array.isArray(JSON.parse(item))) throw new Error('Invalid list in backup.');
+      if (key === 'tabs_saved_links') {
+        const links = JSON.parse(item);
+        if (!Array.isArray(links) || links.some(link => !link || typeof link !== 'object' || Array.isArray(link) ||
+            typeof link.url !== 'string' || !siteHttpUrl(link.url) ||
+            (link.title !== undefined && typeof link.title !== 'string') ||
+            (link.id !== undefined && typeof link.id !== 'string'))) {
+          throw new Error('Invalid saved links in backup.');
+        }
+      }
       if (key === 'youtube_saved_videos') {
         const videos = JSON.parse(item);
         if (!Array.isArray(videos) || videos.length > 6 ||

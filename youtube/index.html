@@ -4,7 +4,15 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube</title>
+  <title>YouTube | susysam</title>
+  <meta name="description" content="Paste a YouTube link to watch the video in an embed player and keep up to six favorite videos for quick access.">
+  <link rel="canonical" href="https://susysam.github.io/youtube/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="susysam">
+  <meta property="og:title" content="YouTube | susysam">
+  <meta property="og:description" content="Watch a YouTube video from any link and save up to six favorites.">
+  <meta property="og:url" content="https://susysam.github.io/youtube/">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
   <link rel="stylesheet" href="/site-navigation.css">
 
   <script>
@@ -60,6 +68,7 @@
     .page-title {
       font-size: 20px;
       font-weight: 700;
+      margin: 0;
       color: var(--text);
       position: absolute;
       left: 50%;
@@ -302,7 +311,7 @@
       text-align: center;
       padding: 16px;
       font-size: 12px;
-      color: rgba(224,242,254,0.3);
+      color: rgba(224,242,254,0.62);
     }
   </style>
 
@@ -315,7 +324,7 @@
 
   <header>
     <a class="site-home-button" href="/start27.html">Home</a>
-    <span class="page-title">YouTube</span>
+    <h1 class="page-title">YouTube</h1>
     <a href="/settings.html" class="site-settings-gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4l.5 2.2c.6.2 1.2.4 1.7.7l1.9-1.2 2.8 2.8-1.2 1.9c.3.5.5 1.1.7 1.7L22 10v4l-2.2.5c-.2.6-.4 1.2-.7 1.7l1.2 1.9-2.8 2.8-1.9-1.2c-.5.3-1.1.5-1.7.7L14 22h-4l-.5-2.2c-.6-.2-1.2-.4-1.7-.7l-1.9 1.2-2.8-2.8 1.2-1.9c-.3-.5-.5-1.1-.7-1.7L2 14v-4l2.2-.5c.2-.6.4-1.2.7-1.7L3.7 5.9l2.8-2.8 1.9 1.2c.5-.3 1.1-.5 1.7-.7L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></a>
   </header>
 
@@ -337,7 +346,7 @@
         <input id="videoTitle" class="name-input" type="text" maxlength="60" aria-label="Video name (optional)" placeholder="Video name (optional)">
         <button id="saveVideoBtn" class="save-btn" type="button" onclick="saveVideo()">Save video</button>
       </div>
-      <p class="error-msg" id="errorMsg" role="alert" aria-live="polite"></p>
+      <p class="error-msg" id="errorMsg" role="alert"></p>
     </div>
 
     <section class="saved-videos" aria-label="Saved videos">

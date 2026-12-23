@@ -63,6 +63,14 @@ test('saved YouTube videos are synced only as a bounded, valid list', () => {
   assert.throws(() => validateData({ youtube_saved_videos: JSON.stringify([{ id: 'bad', title: 'Invalid' }]) }), /Invalid saved videos/);
   assert.throws(() => validateData({ youtube_saved_videos: JSON.stringify(Array.from({ length: 7 }, (_, i) => ({ id: String(i).padStart(11, '0'), title: 'Video' }))) }), /Invalid saved videos/);
 });
+test('saved links may contain only http or https addresses without credentials', () => {
+  const valid = JSON.stringify([{ id: 'a', title: 'Example', url: 'https://example.com/' }]);
+  assert.doesNotThrow(() => validateData({ tabs_saved_links: valid }));
+  assert.throws(() => validateData({ tabs_saved_links: JSON.stringify([{ id: 'a', title: 'Bad', url: 'javascript:alert(1)' }]) }), /Invalid saved links/);
+  assert.throws(() => validateData({ tabs_saved_links: JSON.stringify([{ id: 'a', title: 'Data', url: 'data:text/html,<script>1</script>' }]) }), /Invalid saved links/);
+  assert.throws(() => validateData({ tabs_saved_links: JSON.stringify([{ id: 'a', title: 'Creds', url: 'https://user:pass@example.com/' }]) }), /Invalid saved links/);
+  assert.throws(() => validateData({ tabs_saved_links: JSON.stringify([{ id: 'a', title: 'No URL' }]) }), /Invalid saved links/);
+});
 test('cloud limit counts UTF-8 bytes and is stricter than file-backup limit', () => {
   const data = { customGames: JSON.stringify([{ name: '😀'.repeat(230000), link: 'https://example.com' }]) };
   assert(new TextEncoder().encode(data.customGames).length > MAX_CLOUD_BYTES);

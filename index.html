@@ -7,6 +7,14 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome to susysam</title>
+  <meta name="description" content="Sign in to susysam to save your settings, links, and viewing history to the cloud. Without an account, data stays on this device.">
+  <link rel="canonical" href="https://susysam.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="susysam">
+  <meta property="og:title" content="Welcome to susysam">
+  <meta property="og:description" content="Sign in to susysam to save your settings, links, and viewing history to the cloud.">
+  <meta property="og:url" content="https://susysam.github.io/">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
 
   <!-- Apply theme ASAP (site-wide) -->
   <script>
@@ -17,7 +25,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
 
   <style>
     :root{
@@ -128,6 +136,10 @@
       padding: 10px 12px;
       border-radius: 12px;
     }
+    .input-group input:focus-visible {
+      outline: 2px solid #a35ce0;
+      outline-offset: 2px;
+    }
 
     .input-group label{
       position: absolute;
@@ -184,6 +196,10 @@
     }
     .btn:hover{ background: var(--accent2); }
     .btn:active{ transform: translateY(1px); }
+    .btn:focus-visible, .bypass-btn:focus-visible, .toggle-btn button:focus-visible {
+      outline: 2px solid #a35ce0;
+      outline-offset: 3px;
+    }
 
     .toggle-btn{
       text-align: center;

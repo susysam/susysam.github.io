@@ -4,7 +4,10 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Settings</title>
+  <title>Settings | susysam</title>
+  <meta name="description" content="Change appearance, colors, background image, home navigation style, clock timezone, account, and saved data for susysam.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
 
   <style>
     :root{
@@ -901,6 +904,8 @@
         return;
       }
 
+      // Keep the new settings window from keeping a handle to the signed-in site.
+      popup.opener = null;
       const popupDocument = popup.document;
       popupDocument.title = "Settings";
       popupDocument.documentElement.style.cssText = "width:100%;height:100%;";

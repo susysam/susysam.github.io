@@ -14,6 +14,7 @@ export const firebaseConfig = {
 
 export let app, auth, firestore;
 let authApi, dbApi, controller, suppressChanges = false;
+let firestoreImport = null;
 const ownerKey = 'susysamCloudOwner';
 const lastSyncedKey = uid => `susysamLastSynced:${uid}`;
 const deletedKey = uid => `susysamCloudDeleted:${uid}`;
@@ -55,7 +56,7 @@ window.siteCloud = {
   },
   async retry() {
     if (!state.available) return location.reload();
-    if (auth.currentUser) await controller.connect(auth.currentUser.uid);
+    if (auth.currentUser) await connectAccount(auth.currentUser.uid);
   },
   async useCloud() { await controller?.chooseCloud(); },
   async useDevice() { await controller?.chooseLocal(); },
@@ -64,7 +65,7 @@ window.siteCloud = {
   async syncNow() { await controller?.save(); },
   async beforeDeleteAll() {
     if (state.phase === 'loading' && !state.available) throw new Error('Wait for the account check to finish before deleting all data.');
-    if (state.user && controller.mode === null && state.phase !== 'choice') {
+    if (state.user && (!controller || (controller.mode === null && state.phase !== 'choice'))) {
       throw new Error('The account saving mode is not ready. Retry the connection before deleting all data.');
     }
     if (state.user) await controller.clearCloudAndDevice();
@@ -72,127 +73,170 @@ window.siteCloud = {
 };
 window.dispatchEvent(new Event('site-cloud-ready'));
 
+// Each Firebase module is a separate download. Only the app and auth modules load for every visitor.
+function loadModules(urls, message, ms = 12000) {
+  let timeout;
+  return Promise.race([
+    Promise.all(urls.map(url => import(url))),
+    new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error(message)), ms); })
+  ]).finally(() => clearTimeout(timeout));
+}
+
+// Firestore is the largest module and is only needed when an account is signed in.
+function ensureFirestore() {
+  if (dbApi) return Promise.resolve(dbApi);
+  if (!firestoreImport) {
+    firestoreImport = loadModules(
+      ['https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js'],
+      'Account service could not load. You can keep using this device; retry when online.'
+    ).then(([loaded]) => {
+      dbApi = loaded;
+      firestore = dbApi.initializeFirestore(app, { localCache: dbApi.memoryLocalCache() });
+      return dbApi;
+    }).catch(() => {
+      firestoreImport = null;
+      throw new Error('Account service could not load. You can keep using this device; retry when online.');
+    });
+  }
+  return firestoreImport;
+}
+
+async function connectAccount(uid) {
+  try {
+    await ensureFirestore();
+  } catch (error) {
+    if (auth.currentUser?.uid !== uid) return;
+    Object.assign(state, { phase: 'error', message: friendlyError(error) });
+    notify();
+    return;
+  }
+  if (auth.currentUser?.uid !== uid) return;
+  await ensureController().connect(uid);
+}
+
+function ensureController() {
+  if (controller) return controller;
+  controller = new SyncController({
+    readLocal: () => readLocal(window.siteStorage),
+    writeLocal(data) {
+      suppressChanges = true;
+      try { replaceLocal(window.siteStorage, data); }
+      finally { suppressChanges = false; }
+      // Existing page listeners redraw from local storage; no storage system is replaced.
+      window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    },
+    getOwner: () => window.siteStorage.getItem(ownerKey),
+    setOwner: uid => window.siteStorage.setItem(ownerKey, uid),
+    getLastSynced(uid) {
+      try {
+        const saved = localStorage.getItem(lastSyncedKey(uid));
+        return saved ? validateCloudData(JSON.parse(saved)) : null;
+      } catch { return null; }
+    },
+    setLastSynced(uid, data) {
+      try { localStorage.setItem(lastSyncedKey(uid), canonical(data)); }
+      catch { /* Sync still works; ambiguous future differences will ask before replacing data. */ }
+    },
+    getDeletionMarker(uid) {
+      try { return localStorage.getItem(deletedKey(uid)) === 'true'; }
+      catch { return false; }
+    },
+    setDeletionMarker(uid, deleted) {
+      try { localStorage.setItem(deletedKey(uid), String(deleted)); }
+      catch { /* A missing marker causes a conflict instead of an automatic overwrite. */ }
+    },
+    async readCloud(uid) {
+      assertUser(uid);
+      return unpack(await dbApi.getDocFromServer(dbApi.doc(firestore, 'users', uid, 'data', 'settings')));
+    },
+    async writeCloud(uid, data, expectedRevision) {
+      validateCloudData(data);
+      assertUser(uid);
+      const reference = dbApi.doc(firestore, 'users', uid, 'data', 'settings');
+      const revision = crypto.randomUUID();
+      await dbApi.runTransaction(firestore, async transaction => {
+        const current = unpack(await transaction.get(reference));
+        assertUser(uid);
+        if (expectedRevision !== undefined && (current?.revision ?? null) !== expectedRevision) throw new CloudConflict(current);
+        transaction.set(reference, { schemaVersion: 1, mode: 'cloud', data, revision, updatedAt: dbApi.serverTimestamp() });
+      }, { maxAttempts: 3 });
+      return { data, revision, mode: 'cloud' };
+    },
+    async writeMode(uid, mode, expectedRevision) {
+      assertUser(uid);
+      const reference = dbApi.doc(firestore, 'users', uid, 'data', 'settings');
+      const revision = crypto.randomUUID();
+      let data;
+      await dbApi.runTransaction(firestore, async transaction => {
+        const current = unpack(await transaction.get(reference));
+        assertUser(uid);
+        if ((current?.revision ?? null) !== expectedRevision) throw new CloudConflict(current);
+        data = current?.data ?? {};
+        transaction.set(reference, { schemaVersion: 1, mode, data, revision, updatedAt: dbApi.serverTimestamp() });
+      }, { maxAttempts: 3 });
+      return { data, revision, mode };
+    },
+    async clearCloud(uid, mode) {
+      assertUser(uid);
+      const reference = dbApi.doc(firestore, 'users', uid, 'data', 'settings');
+      const revision = crypto.randomUUID();
+      let effectiveMode = mode || 'cloud';
+      await dbApi.runTransaction(firestore, async transaction => {
+        const current = unpack(await transaction.get(reference));
+        assertUser(uid);
+        effectiveMode = current?.mode || effectiveMode;
+        transaction.set(reference, { schemaVersion: 1, mode: effectiveMode, data: {}, revision, updatedAt: dbApi.serverTimestamp() });
+      }, { maxAttempts: 3 });
+      return { data: {}, revision, mode: effectiveMode };
+    },
+    errorMessage: friendlyError,
+    status(update) { Object.assign(state, update); notify(); }
+  });
+
+  // Extend the existing storage wrapper, preserving its return values and fallback behavior.
+  for (const method of ['setItem', 'removeItem']) {
+    const original = window.siteStorage[method].bind(window.siteStorage);
+    window.siteStorage[method] = (...args) => {
+      const result = original(...args);
+      if (!suppressChanges && DATA_KEYS.includes(args[0])) controller.changed();
+      return result;
+    };
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === null || DATA_KEYS.includes(event.key)) controller.changed();
+  });
+  window.addEventListener('online', () => { if (auth.currentUser && !controller.pending && !controller.timer) void connectAccount(auth.currentUser.uid); });
+  let lastFocusCheck = Date.now();
+  window.addEventListener('focus', () => {
+    if (auth.currentUser && !controller.pending && !controller.timer && Date.now() - lastFocusCheck > 30000) {
+      lastFocusCheck = Date.now();
+      void connectAccount(auth.currentUser.uid);
+    }
+  });
+  return controller;
+}
+
 async function initialize() {
   try {
-    let timeout;
-    const modules = await Promise.race([
-      Promise.all([
-        import('https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js'),
-        import('https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js')
-      ]),
-      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Account service could not load. You can keep using this device; retry when online.')), 12000); })
-    ]).finally(() => clearTimeout(timeout));
+    const modules = await loadModules([
+      'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js',
+      'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js'
+    ], 'Account service could not load. You can keep using this device; retry when online.');
     authApi = modules[1];
-    dbApi = modules[2];
     app = modules[0].initializeApp(firebaseConfig);
     auth = authApi.getAuth(app);
-    firestore = dbApi.initializeFirestore(app, { localCache: dbApi.memoryLocalCache() });
     await authApi.setPersistence(auth, authApi.browserLocalPersistence);
-    controller = new SyncController({
-      readLocal: () => readLocal(window.siteStorage),
-      writeLocal(data) {
-        suppressChanges = true;
-        try { replaceLocal(window.siteStorage, data); }
-        finally { suppressChanges = false; }
-        // Existing page listeners redraw from local storage; no storage system is replaced.
-        window.dispatchEvent(new StorageEvent('storage', { key: null }));
-      },
-      getOwner: () => window.siteStorage.getItem(ownerKey),
-      setOwner: uid => window.siteStorage.setItem(ownerKey, uid),
-      getLastSynced(uid) {
-        try {
-          const saved = localStorage.getItem(lastSyncedKey(uid));
-          return saved ? validateCloudData(JSON.parse(saved)) : null;
-        } catch { return null; }
-      },
-      setLastSynced(uid, data) {
-        try { localStorage.setItem(lastSyncedKey(uid), canonical(data)); }
-        catch { /* Sync still works; ambiguous future differences will ask before replacing data. */ }
-      },
-      getDeletionMarker(uid) {
-        try { return localStorage.getItem(deletedKey(uid)) === 'true'; }
-        catch { return false; }
-      },
-      setDeletionMarker(uid, deleted) {
-        try { localStorage.setItem(deletedKey(uid), String(deleted)); }
-        catch { /* A missing marker causes a conflict instead of an automatic overwrite. */ }
-      },
-      async readCloud(uid) {
-        assertUser(uid);
-        return unpack(await dbApi.getDocFromServer(dbApi.doc(firestore, 'users', uid, 'data', 'settings')));
-      },
-      async writeCloud(uid, data, expectedRevision) {
-        validateCloudData(data);
-        assertUser(uid);
-        const reference = dbApi.doc(firestore, 'users', uid, 'data', 'settings');
-        const revision = crypto.randomUUID();
-        await dbApi.runTransaction(firestore, async transaction => {
-          const current = unpack(await transaction.get(reference));
-          assertUser(uid);
-          if (expectedRevision !== undefined && (current?.revision ?? null) !== expectedRevision) throw new CloudConflict(current);
-          transaction.set(reference, { schemaVersion: 1, mode: 'cloud', data, revision, updatedAt: dbApi.serverTimestamp() });
-        }, { maxAttempts: 3 });
-        return { data, revision, mode: 'cloud' };
-      },
-      async writeMode(uid, mode, expectedRevision) {
-        assertUser(uid);
-        const reference = dbApi.doc(firestore, 'users', uid, 'data', 'settings');
-        const revision = crypto.randomUUID();
-        let data;
-        await dbApi.runTransaction(firestore, async transaction => {
-          const current = unpack(await transaction.get(reference));
-          assertUser(uid);
-          if ((current?.revision ?? null) !== expectedRevision) throw new CloudConflict(current);
-          data = current?.data ?? {};
-          transaction.set(reference, { schemaVersion: 1, mode, data, revision, updatedAt: dbApi.serverTimestamp() });
-        }, { maxAttempts: 3 });
-        return { data, revision, mode };
-      },
-      async clearCloud(uid, mode) {
-        assertUser(uid);
-        const reference = dbApi.doc(firestore, 'users', uid, 'data', 'settings');
-        const revision = crypto.randomUUID();
-        let effectiveMode = mode || 'cloud';
-        await dbApi.runTransaction(firestore, async transaction => {
-          const current = unpack(await transaction.get(reference));
-          assertUser(uid);
-          effectiveMode = current?.mode || effectiveMode;
-          transaction.set(reference, { schemaVersion: 1, mode: effectiveMode, data: {}, revision, updatedAt: dbApi.serverTimestamp() });
-        }, { maxAttempts: 3 });
-        return { data: {}, revision, mode: effectiveMode };
-      },
-      errorMessage: friendlyError,
-      status(update) { Object.assign(state, update); notify(); }
-    });
-
-    // Extend the existing storage wrapper, preserving its return values and fallback behavior.
-    for (const method of ['setItem', 'removeItem']) {
-      const original = window.siteStorage[method].bind(window.siteStorage);
-      window.siteStorage[method] = (...args) => {
-        const result = original(...args);
-        if (!suppressChanges && DATA_KEYS.includes(args[0])) controller.changed();
-        return result;
-      };
-    }
-    window.addEventListener('storage', event => {
-      if (event.key === null || DATA_KEYS.includes(event.key)) controller.changed();
-    });
-    window.addEventListener('online', () => { if (auth.currentUser && !controller.pending && !controller.timer) void controller.connect(auth.currentUser.uid); });
-    let lastFocusCheck = Date.now();
-    window.addEventListener('focus', () => {
-      if (auth.currentUser && !controller.pending && !controller.timer && Date.now() - lastFocusCheck > 30000) {
-        lastFocusCheck = Date.now();
-        void controller.connect(auth.currentUser.uid);
-      }
-    });
     authApi.onAuthStateChanged(auth, user => {
       state.available = true;
       state.user = user ? { uid: user.uid, email: user.email } : null;
-      if (user) void controller.connect(user.uid);
-      else controller.disconnect();
+      if (user) void connectAccount(user.uid);
+      else if (controller) controller.disconnect();
+      else {
+        Object.assign(state, { phase: 'local', message: 'Sign in to enable cloud saving.' });
+        notify();
+      }
     }, error => {
-      controller.disconnect();
+      controller?.disconnect();
       state.user = null;
       state.available = false;
       Object.assign(state, { phase: 'error', message: friendlyError(error) });

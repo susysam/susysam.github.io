@@ -4,7 +4,15 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Entertainment Player</title>
+  <title>Movie + TV | susysam</title>
+  <meta name="description" content="Choose Movie or TV Show, enter an IMDb title ID, and watch in the built-in player. Anime and extra streaming sites are included.">
+  <link rel="canonical" href="https://susysam.github.io/movie+tv.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="susysam">
+  <meta property="og:title" content="Movie + TV | susysam">
+  <meta property="og:description" content="Watch movies and TV shows by IMDb ID, plus anime and extra streaming sites.">
+  <meta property="og:url" content="https://susysam.github.io/movie+tv.html">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
 
   <script>
     (function () {
@@ -251,9 +259,10 @@
     .extras-panel {
       max-height: 0;
       overflow: hidden;
+      visibility: hidden;
       opacity: 0;
       transform: translateY(-10px);
-      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.4s;
       background: var(--extrasBg);
       border-radius: 14px;
       padding: 0 15px;
@@ -263,8 +272,10 @@
 
     .extras-panel.show {
       max-height: 900px;
+      visibility: visible;
       opacity: 1;
       transform: translateY(0);
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s;
       padding: 24px 20px;
       border: 1px solid var(--border);
       box-shadow: inset 0 2px 8px rgba(0,0,0,0.04);
@@ -304,7 +315,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
       text-overflow: ellipsis;
       white-space: nowrap;
       overflow: hidden;
@@ -391,7 +402,7 @@
   <script type="module" src="/account-ui.js"></script>
 </head>
 <body>
-  <div class="container" id="mainCard">
+  <main class="container" id="mainCard">
     <nav class="site-home-nav" aria-label="Main navigation">
       <a href="/start27.html" class="site-home-button">Home</a>
       <a href="/settings.html" class="site-settings-gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4l.5 2.2c.6.2 1.2.4 1.7.7l1.9-1.2 2.8 2.8-1.2 1.9c.3.5.5 1.1.7 1.7L22 10v4l-2.2.5c-.2.6-.4 1.2-.7 1.7l1.2 1.9-2.8 2.8-1.9-1.2c-.5.3-1.1.5-1.7.7L14 22h-4l-.5-2.2c-.6-.2-1.2-.4-1.7-.7l-1.9 1.2-2.8-2.8 1.2-1.9c-.3-.5-.5-1.1-.7-1.7L2 14v-4l2.2-.5c.2-.6.4-1.2.7-1.7L3.7 5.9l2.8-2.8 1.9 1.2c.5-.3 1.1-.5 1.7-.7L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></a>
@@ -412,14 +423,14 @@
       </div>
 
       <div style="margin-bottom: 20px;" id="extrasTriggerContainer">
-        <button class="button btn-extras" id="extrasBtn" onclick="toggleExtrasPanel()">Extras</button>
+        <button class="button btn-extras" id="extrasBtn" onclick="toggleExtrasPanel()" aria-expanded="false" aria-controls="extrasPanel">Extras</button>
       </div>
 
-      <div class="extras-panel" id="extrasPanel">
+      <div class="extras-panel" id="extrasPanel" inert aria-hidden="true">
         <div class="category-sec">
           <h3>More to watch</h3>
           <div class="link-grid">
-            <button class="site-btn" onclick="loadExternalSite('https://zstream.mov/')">Cinecat</button>
+            <button class="site-btn" onclick="loadExternalSite('https://catflix.mov/')">Cinecat</button>
             <button class="site-btn" onclick="loadExternalSite('https://gotvseries.top/')">GoTV Series</button>
             <button class="site-btn" onclick="loadExternalSite('https://meowtv.ru/')">MeowTV</button>
           </div>
@@ -432,7 +443,7 @@
         </div>
 
         <input type="text" id="media-id" placeholder="Enter ID" aria-label="IMDb title ID" autocapitalize="off" autocomplete="off" spellcheck="false" onkeydown="if (event.key === 'Enter') playMedia()" />
-        <p class="input-status" id="mediaStatus" role="alert" aria-live="polite"></p>
+        <p class="input-status" id="mediaStatus" role="alert"></p>
         <div class="media-actions">
           <button class="button" onclick="playMedia()">Play</button>
           <button class="button button-secondary" onclick="resetPageToDefault()">Back</button>
@@ -453,7 +464,7 @@
       <iframe src="" class="embedded-frame" id="targetIframe" title="Movie and TV player" allowfullscreen referrerpolicy="no-referrer"></iframe>
     </div>
 
-  </div>
+  </main>
 
   <div class="reset-bar" id="resetBar">
     <button class="reset-button" onclick="resetPageToDefault()">Return to Player</button>
@@ -709,8 +720,11 @@
     }
 
     function toggleExtrasPanel() {
-      extrasPanel.classList.toggle('show');
-      extrasBtn.classList.toggle('active-glow');
+      const open = extrasPanel.classList.toggle('show');
+      extrasBtn.classList.toggle('active-glow', open);
+      extrasBtn.setAttribute('aria-expanded', String(open));
+      extrasPanel.toggleAttribute('inert', !open);
+      extrasPanel.setAttribute('aria-hidden', String(!open));
     }
 
     function loadExternalSite(url) {
@@ -721,7 +735,7 @@
       standardAppContent.style.display = 'none';
       pageTitle.textContent = "Movie Player";
 
-      actionOpenTab.onclick = () => window.open(url, '_blank');
+      actionOpenTab.onclick = () => window.open(url, '_blank', 'noopener,noreferrer');
       actionOpenBlank.onclick = () => openAboutBlankWindow(url);
 
       targetIframe.src = url;
@@ -770,6 +784,9 @@
       
       extrasPanel.classList.remove('show');
       extrasBtn.classList.remove('active-glow');
+      extrasBtn.setAttribute('aria-expanded', 'false');
+      extrasPanel.toggleAttribute('inert', true);
+      extrasPanel.setAttribute('aria-hidden', 'true');
     }
   </script>
 </body>
