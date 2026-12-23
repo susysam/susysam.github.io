@@ -3,37 +3,76 @@
 
 <head>
   <script src="/site-storage.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search | susysam</title>
-    <meta name="description" content="Send a request or message with the susysam search form.">
-    <meta name="robots" content="noindex">
-    <link rel="icon" href="/images/favicon.png" type="image/png">
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            text-align: center;
-            margin: 20px;
-            background-color: #161616;
-            color: #fff;
-        }
-
-        h1 {
-            color: #ffcc00;
-        }
-
-        iframe {
-            width: 95%;
-            height: 80vh; /* Increased height for better visibility of the Google Form */
-            margin: 20px auto;
-            border: none;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blocked GForm</title>
+  <meta name="description" content="Send a request or message with the susysam search form.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
+  <style>
+    :root{
+      --bg: #f4f6fb;
+      --text: #14161a;
+      --muted: rgba(20,22,26,.64);
+      --card: rgba(255,255,255,.85);
+      --border: rgba(0,0,0,.10);
+      --shadow: 0 12px 36px rgba(0,0,0,.10);
+    }
+    :root.dark{
+      --bg: #0f1116;
+      --text: #f2f4f8;
+      --muted: rgba(242,244,248,.66);
+      --card: rgba(25,28,36,.75);
+      --border: rgba(255,255,255,.12);
+      --shadow: 0 12px 36px rgba(0,0,0,.40);
+    }
+    *{ box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color .25s ease, color .25s ease;
+    }
+    .page-wrap { max-width: 920px; margin: 0 auto; }
+    main {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.3px;
+      color: var(--text);
+      text-align: center;
+    }
+    iframe {
+      width: 100%;
+      height: 78vh;
+      border: 0;
+      border-radius: 12px;
+      background: #fff;
+    }
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      main { padding: 14px; border-radius: 14px; }
+      iframe { height: 70vh; }
+    }
+  </style>
   <script src="/site-appearance.js"></script>
   <link rel="stylesheet" href="/site-navigation.css">
 </head>
 
 <body>
+  <div class="page-wrap">
     <nav class="site-home-nav" aria-label="Main navigation">
       <a href="/start27.html" class="site-home-button">Home</a>
       <a href="/settings.html" class="site-settings-gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 2h4l.5 2.2c.6.2 1.2.4 1.7.7l1.9-1.2 2.8 2.8-1.2 1.9c.3.5.5 1.1.7 1.7L22 10v4l-2.2.5c-.2.6-.4 1.2-.7 1.7l1.2 1.9-2.8 2.8-1.9-1.2c-.5.3-1.1.5-1.7.7L14 22h-4l-.5-2.2c-.6-.2-1.2-.4-1.7-.7l-1.9 1.2-2.8-2.8 1.2-1.9c-.3-.5-.5-1.1-.7-1.7L2 14v-4l2.2-.5c.2-.6.4-1.2.7-1.7L3.7 5.9l2.8-2.8 1.9 1.2c.5-.3 1.1-.5 1.7-.7L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></a>
@@ -44,7 +83,7 @@
       <!-- Google Form Embed -->
       <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdS1tZ-sCsBZqEYHwDQj8181D5IH3U8UvEdopmaqX_CQ85NSw/viewform" title="Blocked GForm form" frameborder="0" marginheight="0" marginwidth="0">Loading...</iframe>
     </main>
-
+  </div>
 </body>
 
 </html>

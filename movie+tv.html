@@ -4,12 +4,12 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Movie + TV | susysam</title>
-  <meta name="description" content="Choose Movie or TV Show, enter an IMDb title ID, and watch in the built-in player. Anime and extra streaming sites are included.">
+  <title>Entertainment Player</title>
+  <meta name="description" content="Choose Movie or TV Show, enter an IMDb title ID, pick a source, and watch in the built-in player. Anime and extra streaming sites are included.">
   <link rel="canonical" href="https://susysam.github.io/movie+tv.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="susysam">
-  <meta property="og:title" content="Movie + TV | susysam">
+  <meta property="og:title" content="Entertainment Player">
   <meta property="og:description" content="Watch movies and TV shows by IMDb ID, plus anime and extra streaming sites.">
   <meta property="og:url" content="https://susysam.github.io/movie+tv.html">
   <link rel="icon" href="/images/favicon.png" type="image/png">
@@ -24,46 +24,48 @@
 
   <style>
     :root{
-      --bg: #f3f3f3;
-      --text: #333;
-      --muted: #555;
-      --card: rgba(255,255,255,.90);
+      --bg: #f4f6fb;
+      --text: #14161a;
+      --muted: rgba(20,22,26,.64);
+      --card: rgba(255,255,255,.82);
+      --card-solid: #ffffff;
       --border: rgba(0,0,0,.10);
-      --shadow: 0 10px 30px rgba(0,0,0,.12);
+      --shadow: 0 18px 45px rgba(0,0,0,.10);
       --accent: #6C0BA9;
-      --accent2: #4F0672;
-      --danger: #FF5733;
-      --danger2: #C74426;
+      --accent2: #5A098D;
+      --accent-soft: rgba(108,11,169,.09);
+      --danger: #c2362b;
       --overlay: rgba(255,255,255,0);
       --inputBg: rgba(255,255,255,.78);
-      --extrasBg: rgba(0, 0, 0, 0.02);
-      --extrasBtn: #27ae60;
-      --extrasBtnHover: #219653;
     }
     :root.dark{
       --bg: #0f1116;
       --text: #f2f4f8;
-      --muted: rgba(242,244,248,.68);
+      --muted: rgba(242,244,248,.66);
       --card: rgba(25,28,36,.75);
+      --card-solid: #191c24;
       --border: rgba(255,255,255,.12);
-      --shadow: 0 18px 55px rgba(0,0,0,.55);
+      --shadow: 0 18px 55px rgba(0,0,0,.50);
+      --accent: #8B5CF6;
+      --accent2: #7C4DEB;
+      --accent-soft: rgba(139,92,246,.14);
+      --danger: #ff7b70;
       --overlay: rgba(0,0,0,.45);
       --inputBg: rgba(0,0,0,.25);
-      --extrasBg: rgba(255, 255, 255, 0.02);
-      --extrasBtn: #2ecc71;
-      --extrasBtnHover: #27ae60;
     }
 
+    *{ box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       text-align: center;
-      margin-top: 50px;
+      margin: 0;
       padding: 20px;
+      min-height: 100vh;
       transition: background-color .25s ease, color .25s ease;
       position: relative;
-      min-height: 100vh;
     }
 
     body::before{
@@ -77,321 +79,231 @@
     body > *{ position: relative; z-index: 1; }
 
     .container {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 20px;
+      max-width: 760px;
+      margin: 20px auto;
+      padding: 28px;
       background-color: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 18px;
       box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     h1 {
-      font-size: 40px;
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -.5px;
+      margin: 0 0 8px;
       color: var(--text);
-      margin-bottom: 20px;
     }
 
     .buttons-container {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 15px;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin: 20px 0;
     }
 
     .button {
-      padding: 12px 30px;
-      font-size: 18px;
-      border-radius: 10px;
+      min-height: 44px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
       background-color: var(--accent);
-      color: white;
-      border: none;
+      color: #fff;
+      border: 1px solid transparent;
       cursor: pointer;
-      transition: background-color 0.3s, transform 0.2s ease, box-shadow 0.3s ease;
+      transition: background-color .2s ease, transform .1s ease, border-color .2s ease, opacity .2s ease;
     }
+    .button:hover { background-color: var(--accent2); transform: translateY(-1px); }
+    .button:active { transform: translateY(1px); }
 
-    .button:hover {
-      background-color: var(--accent2);
-      transform: scale(1.05);
-    }
+    .button.btn-extras { background-color: #1f9d55; }
+    .button.btn-extras:hover { background-color: #178247; }
+    .button.btn-extras.active-glow { background-color: #178247; }
 
-    .button.btn-extras {
-      background-color: var(--extrasBtn);
-    }
-    .button.btn-extras:hover {
-      background-color: var(--extrasBtnHover);
-    }
-    .button.btn-extras.active-glow {
-      box-shadow: 0 0 15px var(--extrasBtn), 0 0 25px var(--extrasBtn);
-      transform: scale(1.03);
-    }
+    .button-secondary { background: transparent; color: var(--text); border-color: var(--border); }
+    .button-secondary:hover { background: var(--inputBg); }
+    .button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .welcome h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--text); }
+    .welcome p { margin: 0; font-size: 15px; color: var(--muted); }
 
     .input-container {
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-      margin-top: 20px;
+      gap: 12px;
+      margin-top: 18px;
     }
 
-    input[type="text"] {
-      padding: 12px;
-      font-size: 16px;
-      border-radius: 10px;
+    .server-hint { font-size: 13px; color: var(--muted); max-width: 560px; }
+    .server-hint code { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--accent-soft); }
+
+    input[type="text"], input[type="number"] {
+      padding: 11px 13px;
+      font-size: 15px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      width: 320px;
-      max-width: calc(100vw - 60px);
       background: var(--inputBg);
       color: var(--text);
       outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
     }
+    input[type="text"] { width: 340px; max-width: calc(100vw - 60px); }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
-    .home-button {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      padding: 10px 20px;
-      background-color: var(--danger);
-      color: #fff;
-      font-size: 16px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-      transition: background-color 0.3s ease;
-    }
-    .home-button:hover { background-color: var(--danger2); }
-
-    .welcome h2 {
-      margin-bottom: 10px;
-      font-size: 24px;
-      color: var(--text);
-    }
-    .welcome p {
-      font-size: 18px;
-      color: var(--muted);
-    }
-
-    .server-hint{
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-      max-width: 720px;
-    }
+    .tv-fields { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .tv-fields[hidden] { display: none; }
+    .tv-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; }
+    .tv-field input { width: 96px; }
 
     .media-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
-    .button-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .button-secondary:hover { background: var(--card); }
-    .button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-    .input-status { min-height: 20px; margin: 0; color: var(--danger); font-size: 14px; font-weight: 700; }
-    .recommendations { width: min(100%, 640px); margin-top: 12px; text-align: left; }
-    .recommendations h3 { margin: 0 0 10px; font-size: 18px; }
+    .input-status { min-height: 20px; margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+
+    .recommendations { width: min(100%, 560px); margin-top: 4px; text-align: left; }
+    .recommendations h3 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--muted); }
     .recommendations-list { display: grid; gap: 8px; }
     .recommendation-row { display: flex; gap: 8px; }
-    .recommendation { flex: 1; min-width: 0; padding: 12px 14px; text-align: left; border: 1px solid var(--border); border-radius: 10px; background: var(--inputBg); color: var(--text); cursor: pointer; }
-    .recommendation-remove { width: 42px; flex: none; border: 1px solid var(--border); border-radius: 10px; background: var(--inputBg); color: var(--danger); font-size: 20px; cursor: pointer; }
+    .recommendation { flex: 1; min-width: 0; padding: 11px 13px; text-align: left; border: 1px solid var(--border); border-radius: 11px; background: var(--inputBg); color: var(--text); cursor: pointer; transition: border-color .2s ease, background-color .2s ease; }
+    .recommendation:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .recommendation-remove { width: 42px; flex: none; border: 1px solid var(--border); border-radius: 11px; background: var(--inputBg); color: var(--danger); font-size: 18px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
     .recommendation-remove:hover { background: var(--danger); color: #fff; }
-    .recommendation:hover { border-color: var(--accent); }
     .recommendation strong, .recommendation small { display: block; }
-    .recommendation small { margin-top: 3px; color: var(--muted); }
-    @media (max-width: 600px) {
-      .container { padding: 18px 14px; }
-      .buttons-container .button, .media-actions .button { width: 100%; }
-      .media-actions { width: 100%; }
-      input[type="text"] { width: 100%; }
-      .home-button { position: static; margin: 16px auto 0; }
-    }
+    .recommendation strong { font-size: 14px; }
+    .recommendation small { margin-top: 2px; color: var(--muted); font-size: 12px; }
 
-    /* Launch overlay */
-    .launch-overlay{
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0,0,0,.55);
-      z-index: 50;
-      padding: 16px;
-    }
-    .launch-card{
-      width: min(420px, 92vw);
-      background: rgba(255,255,255,.90);
-      border-radius: 16px;
-      padding: 18px 16px;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,.35);
-    }
-    :root.dark .launch-card{
-      background: rgba(25,28,36,.92);
-      color: var(--text);
-    }
-    .spinner{
-      width: 42px;
-      height: 42px;
-      margin: 6px auto 12px;
-      border-radius: 50%;
-      border: 4px solid rgba(255,255,255,.35);
-      border-top-color: #fff;
-      animation: spin 0.9s linear infinite;
-    }
-    :root.dark .spinner{
-      border: 4px solid rgba(255,255,255,.20);
-      border-top-color: #fff;
-    }
-    @keyframes spin{ to { transform: rotate(360deg); } }
-
-    .launch-text{
-      font-weight: 800;
-      letter-spacing: .2px;
-    }
-    .launch-sub{
-      margin-top: 6px;
-      font-size: 12px;
-      color: rgba(0,0,0,.65);
-    }
-    :root.dark .launch-sub{ color: rgba(255,255,255,.68); }
-
-    /* Extras Hub Panel */
+    /* Extras panel */
     .extras-panel {
       max-height: 0;
       overflow: hidden;
       visibility: hidden;
       opacity: 0;
-      transform: translateY(-10px);
-      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.4s;
-      background: var(--extrasBg);
+      transform: translateY(-6px);
+      transition: max-height .3s ease, opacity .25s ease, transform .25s ease, padding .25s ease, visibility 0s linear .3s;
+      background: var(--accent-soft);
+      border: 1px solid transparent;
       border-radius: 14px;
-      padding: 0 15px;
-      margin-top: 5px;
-      margin-bottom: 15px;
+      padding: 0 16px;
+      margin: 0 0 16px;
+      text-align: left;
     }
-
     .extras-panel.show {
-      max-height: 900px;
+      max-height: 600px;
       visibility: visible;
       opacity: 1;
       transform: translateY(0);
-      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s;
-      padding: 24px 20px;
-      border: 1px solid var(--border);
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.04);
+      transition: max-height .3s ease, opacity .25s ease, transform .25s ease, padding .25s ease, visibility 0s;
+      padding: 18px;
+      border-color: var(--border);
     }
-
-    .category-sec {
-      margin-bottom: 24px;
-    }
-    .category-sec:last-child {
-      margin-bottom: 0;
-    }
-
     .category-sec h3 {
-      font-size: 15px;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin: 0 0 12px;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      text-align: left;
-      padding-left: 10px;
-      border-left: 3px solid var(--extrasBtn);
+      letter-spacing: 1px;
     }
-
-    .link-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-      gap: 10px;
-    }
-
+    .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
     .site-btn {
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 14px;
-      font-weight: 500;
-      background: var(--card);
+      font-weight: 600;
+      background: var(--card-solid);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 11px;
       cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color .2s ease, transform .1s ease, background-color .2s ease;
       text-overflow: ellipsis;
       white-space: nowrap;
       overflow: hidden;
     }
+    .site-btn:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
 
-    .site-btn:hover {
-      background: var(--extrasBtn);
-      color: white;
-      border-color: var(--extrasBtn);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    /* Iframe Player Mode Layout */
-    .iframe-workspace {
+    /* Source picker */
+    .source-overlay {
+      position: fixed;
+      inset: 0;
       display: none;
-      flex-direction: column;
-      gap: 15px;
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .iframe-controls {
-      display: flex;
+      align-items: center;
       justify-content: center;
-      gap: 12px;
-      background: var(--inputBg);
-      padding: 10px;
-      border-radius: 8px;
+      padding: 16px;
+      background: rgba(10, 10, 20, .5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 60;
+    }
+    .source-overlay.show { display: flex; }
+    .source-dialog {
+      width: min(480px, 100%);
+      background: var(--card-solid);
       border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.32);
+      text-align: center;
     }
-
-    .control-btn {
-      padding: 8px 16px;
-      font-size: 14px;
-      border-radius: 6px;
-      border: none;
+    .source-dialog h2 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: var(--text); }
+    .source-sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .source-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .source-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--inputBg);
+      color: var(--text);
+      text-align: left;
       cursor: pointer;
-      font-weight: bold;
-      transition: opacity 0.2s;
+      transition: border-color .2s ease, transform .1s ease, background-color .2s ease;
     }
+    .source-option:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
+    .source-option:disabled { opacity: .55; cursor: wait; transform: none; }
+    .source-badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--accent); }
+    .source-option strong { font-size: 16px; font-weight: 700; }
+    .source-option small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .source-status { min-height: 20px; margin: 12px 0 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+    .source-cancel { width: 100%; margin-top: 12px; }
 
-    .control-btn:hover { opacity: 0.85; }
-    .btn-tab { background: #3498db; color: white; }
-    .btn-blank { background: #2ecc71; color: white; }
+    /* Inline player workspace */
+    .iframe-workspace { display: none; flex-direction: column; gap: 12px; width: 100%; margin-top: 8px; }
+    .iframe-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 10px; border-radius: 12px; background: var(--inputBg); border: 1px solid var(--border); }
+    .control-btn { padding: 9px 16px; font-size: 13px; font-weight: 600; border-radius: 9px; border: 0; cursor: pointer; color: #fff; transition: opacity .2s ease, transform .1s ease; }
+    .control-btn:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-tab { background: #3b82f6; }
+    .btn-blank { background: #1f9d55; }
+    .embedded-frame { width: 100%; height: 65vh; border: 1px solid var(--border); border-radius: 14px; background: #000; }
+    .workspace-hint { margin: 0; color: var(--muted); font-size: 13px; }
 
-    .embedded-frame {
-      width: 100%;
-      height: 65vh;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      background: #000;
-    }
-
-    .reset-bar {
-      display: none;
-      margin-top: 30px;
-      justify-content: center;
-    }
-
+    .reset-bar { display: none; margin-top: 20px; justify-content: center; }
     .reset-button {
-      padding: 12px 35px;
-      background-color: #e74c3c;
-      color: white;
-      font-weight: bold;
-      font-size: 16px;
-      border: none;
-      border-radius: 50px;
+      padding: 11px 24px;
+      background-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      border: 0;
+      border-radius: 12px;
       cursor: pointer;
-      box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
-      transition: background-color 0.2s, transform 0.2s;
+      transition: background-color .2s ease, transform .1s ease;
     }
+    .reset-button:hover { background-color: var(--accent2); transform: translateY(-1px); }
 
-    .reset-button:hover {
-      background-color: #c0392b;
-      transform: scale(1.05);
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .container { margin: 8px auto; padding: 20px 16px; }
+      .buttons-container .button, .media-actions .button { flex: 1 1 100%; }
+      .media-actions { width: 100%; }
+      input[type="text"] { width: 100%; }
+      .source-options { grid-template-columns: 1fr; }
     }
   </style>
   <script src="/site-appearance.js"></script>
@@ -422,7 +334,7 @@
         <button class="button" id="continueButton" onclick="continueWatching()">Continue Watching</button>
       </div>
 
-      <div style="margin-bottom: 20px;" id="extrasTriggerContainer">
+      <div id="extrasTriggerContainer">
         <button class="button btn-extras" id="extrasBtn" onclick="toggleExtrasPanel()" aria-expanded="false" aria-controls="extrasPanel">Extras</button>
       </div>
 
@@ -432,7 +344,6 @@
           <div class="link-grid">
             <button class="site-btn" onclick="loadExternalSite('https://catflix.mov/')">Cinecat</button>
             <button class="site-btn" onclick="loadExternalSite('https://gotvseries.top/')">GoTV Series</button>
-            <button class="site-btn" onclick="loadExternalSite('https://meowtv.ru/')">MeowTV</button>
           </div>
         </div>
       </div>
@@ -443,6 +354,14 @@
         </div>
 
         <input type="text" id="media-id" placeholder="Enter ID" aria-label="IMDb title ID" autocapitalize="off" autocomplete="off" spellcheck="false" onkeydown="if (event.key === 'Enter') playMedia()" />
+        <div class="tv-fields" id="tvFields" hidden>
+          <label class="tv-field" for="seasonInput">Season
+            <input type="number" id="seasonInput" min="1" max="99" step="1" value="1" inputmode="numeric" />
+          </label>
+          <label class="tv-field" for="episodeInput">Episode
+            <input type="number" id="episodeInput" min="1" max="2000" step="1" value="1" inputmode="numeric" />
+          </label>
+        </div>
         <p class="input-status" id="mediaStatus" role="alert"></p>
         <div class="media-actions">
           <button class="button" onclick="playMedia()">Play</button>
@@ -460,7 +379,7 @@
         <button class="control-btn btn-tab" id="actionOpenTab">Open in New Tab</button>
         <button class="control-btn btn-blank" id="actionOpenBlank">Open in about:blank</button>
       </div>
-      <p style="margin: 8px 0; color: var(--muted); font-size: 13px;">If the preview is blank, use Open in New Tab.</p>
+      <p class="workspace-hint">If the preview is blank, use Open in New Tab.</p>
       <iframe src="" class="embedded-frame" id="targetIframe" title="Movie and TV player" allowfullscreen referrerpolicy="no-referrer"></iframe>
     </div>
 
@@ -470,28 +389,40 @@
     <button class="reset-button" onclick="resetPageToDefault()">Return to Player</button>
   </div>
 
-
-  <div class="launch-overlay" id="launchOverlay" aria-hidden="true">
-    <div class="launch-card">
-      <div class="spinner"></div>
-      <div class="launch-text" id="launchText">Launching...</div>
-      <div class="launch-sub">Preparing player</div>
+  <div class="source-overlay" id="sourceOverlay" aria-hidden="true">
+    <div class="source-dialog" role="dialog" aria-modal="true" aria-labelledby="sourceTitle">
+      <h2 id="sourceTitle">Choose a source</h2>
+      <p class="source-sub" id="sourceSub"></p>
+      <div class="source-options">
+        <button type="button" class="source-option" id="sourceVidSrc" onclick="playWithSource('vidsrc')">
+          <span class="source-badge">Source 1</span>
+          <strong>VidSrc</strong>
+          <small>The original player. Works with IMDb IDs.</small>
+        </button>
+        <button type="button" class="source-option" id="sourceVideasy" onclick="playWithSource('videasy')">
+          <span class="source-badge">Source 2</span>
+          <strong>Videasy</strong>
+          <small>Finds the title by TMDB ID. Supports seasons and episodes.</small>
+        </button>
+      </div>
+      <p class="source-status" id="sourceStatus" role="alert"></p>
+      <button type="button" class="button button-secondary source-cancel" onclick="closeSourcePicker()">Cancel</button>
     </div>
   </div>
 
   <script>
     let selectedMediaType = '';
     let currentActiveTargetUrl = '';
+    let pendingPlayback = null;
 
     const pageTitle = document.getElementById('pageTitle');
     const inputContainer = document.getElementById('inputContainer');
     const welcomeBlock = document.getElementById('welcomeBlock');
     const topButtons = document.getElementById('topButtons');
     const serverHint = document.getElementById('serverHint');
-    const launchOverlay = document.getElementById('launchOverlay');
-    const launchText = document.getElementById('launchText');
-
-    // Workspace Selectors
+    const tvFields = document.getElementById('tvFields');
+    const seasonInput = document.getElementById('seasonInput');
+    const episodeInput = document.getElementById('episodeInput');
     const extrasPanel = document.getElementById('extrasPanel');
     const extrasBtn = document.getElementById('extrasBtn');
     const standardAppContent = document.getElementById('standardAppContent');
@@ -504,8 +435,13 @@
     const continueButton = document.getElementById('continueButton');
     const recommendations = document.getElementById('recommendations');
     const recommendationsList = document.getElementById('recommendationsList');
+    const sourceOverlay = document.getElementById('sourceOverlay');
+    const sourceSub = document.getElementById('sourceSub');
+    const sourceStatus = document.getElementById('sourceStatus');
+    const sourceOptions = Array.from(document.querySelectorAll('.source-option'));
     const recentMediaKey = 'recentImdbMedia';
     const maxRecentMedia = 10;
+
     continueButton.disabled = !readLastWatched();
     getRecentMedia();
 
@@ -531,16 +467,6 @@
       }
     });
 
-    function showLaunch(text){
-      launchText.textContent = text;
-      launchOverlay.style.display = 'flex';
-      launchOverlay.setAttribute('aria-hidden', 'false');
-    }
-    function hideLaunch(){
-      launchOverlay.style.display = 'none';
-      launchOverlay.setAttribute('aria-hidden', 'true');
-    }
-
     function selectMedia(mediaType) {
       selectedMediaType = mediaType;
 
@@ -551,14 +477,20 @@
       }
       if (mediaType === 'tv') {
         pageTitle.textContent = 'TV-Shows';
-        serverHint.innerHTML = "Using IMDb IDs (example: <code>tt1234567</code>).";
+        serverHint.innerHTML = "Using IMDb IDs (example: <code>tt1234567</code>). Set the season and episode for the show.";
         document.getElementById('media-id').placeholder = "Enter IMDb ID (e.g., tt1234567)";
       }
 
+      tvFields.hidden = mediaType !== 'tv';
       inputContainer.style.display = 'flex';
       welcomeBlock.style.display = 'none';
       topButtons.style.display = 'none';
       document.getElementById('extrasTriggerContainer').style.display = 'none';
+      extrasPanel.classList.remove('show');
+      extrasBtn.classList.remove('active-glow');
+      extrasBtn.setAttribute('aria-expanded', 'false');
+      extrasPanel.toggleAttribute('inert', true);
+      extrasPanel.setAttribute('aria-hidden', 'true');
       document.getElementById('media-id').value = '';
       mediaStatus.textContent = '';
       renderRecommendations();
@@ -670,12 +602,47 @@
       } catch { /* The IMDb ID remains available if title lookup fails. */ }
     }
 
-    function buildUrl(mediaId, mediaType) {
-      return `https://vidsrc.me/embed/${mediaType}?imdb=${encodeURIComponent(mediaId)}`;
+    /* Sources: Source 1 keeps the original VidSrc player. Source 2 is Videasy, which uses TMDB IDs. */
+    function buildVidSrcUrl(mediaId, mediaType, season, episode) {
+      const base = `https://vidsrc.sh/embed/${mediaType}?imdb=${encodeURIComponent(mediaId)}`;
+      return mediaType === 'tv' ? `${base}&season=${season}&episode=${episode}` : base;
     }
 
-    function openPlayer(url) {
-      return openAboutBlankWindow(url);
+    function buildVideasyUrl(tmdbId, mediaType, season, episode) {
+      const params = new URLSearchParams({ color: '6C0BA9', overlay: 'true' });
+      if (mediaType === 'tv') {
+        params.set('nextEpisode', 'true');
+        params.set('autoplayNextEpisode', 'true');
+        params.set('episodeSelector', 'true');
+        return `https://player.videasy.org/tv/${tmdbId}/${season}/${episode}?${params}`;
+      }
+      return `https://player.videasy.org/movie/${tmdbId}?${params}`;
+    }
+
+    async function resolveTmdbId(mediaId, mediaType) {
+      const kind = mediaType === 'tv' ? 'series' : 'movie';
+      const response = await fetch(`https://v3-cinemeta.strem.io/meta/${kind}/${encodeURIComponent(mediaId)}.json`, { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Title lookup failed');
+      const data = await response.json();
+      const id = Number(data?.meta?.moviedb_id);
+      if (!Number.isInteger(id) || id <= 0) throw new Error('No TMDB ID found');
+      return id;
+    }
+
+    function readEpisodeInputs() {
+      const season = Number(seasonInput.value);
+      const episode = Number(episodeInput.value);
+      if (!Number.isInteger(season) || season < 1 || season > 99) {
+        mediaStatus.textContent = 'Enter a season number from 1 to 99.';
+        seasonInput.focus();
+        return null;
+      }
+      if (!Number.isInteger(episode) || episode < 1 || episode > 2000) {
+        mediaStatus.textContent = 'Enter an episode number from 1 to 2000.';
+        episodeInput.focus();
+        return null;
+      }
+      return { season, episode };
     }
 
     function playMedia() {
@@ -686,18 +653,74 @@
         return;
       }
       mediaStatus.textContent = '';
-      const url = buildUrl(mediaId.toLowerCase(), selectedMediaType);
-      if (!openPlayer(url)) return;
-      siteStorage.setItem('lastWatched', JSON.stringify({
-        type: 'standard',
-        mediaId: mediaId.toLowerCase(),
-        selectedMediaType
-      }));
-      continueButton.disabled = false;
-      saveRecentMedia(mediaId.toLowerCase(), selectedMediaType);
+      const episodeChoice = selectedMediaType === 'tv' ? readEpisodeInputs() : { season: 0, episode: 0 };
+      if (!episodeChoice) return;
+      pendingPlayback = { mediaId: mediaId.toLowerCase(), mediaType: selectedMediaType, ...episodeChoice };
+      openSourcePicker();
     }
 
-    function continueWatching() {
+    function openSourcePicker() {
+      if (!pendingPlayback) return;
+      const { mediaId, mediaType, season, episode } = pendingPlayback;
+      sourceSub.textContent = mediaType === 'tv'
+        ? `Pick a source for ${mediaId}, season ${season}, episode ${episode}.`
+        : `Pick a source for ${mediaId}.`;
+      sourceStatus.textContent = '';
+      sourceOptions.forEach(option => { option.disabled = false; });
+      sourceOverlay.classList.add('show');
+      sourceOverlay.setAttribute('aria-hidden', 'false');
+      document.getElementById('sourceVidSrc').focus();
+    }
+
+    function closeSourcePicker() {
+      sourceOverlay.classList.remove('show');
+      sourceOverlay.setAttribute('aria-hidden', 'true');
+      sourceStatus.textContent = '';
+      sourceOptions.forEach(option => { option.disabled = false; });
+      pendingPlayback = null;
+      const idInput = document.getElementById('media-id');
+      if (idInput && inputContainer.style.display !== 'none') idInput.focus();
+    }
+
+    async function playWithSource(source) {
+      if (!pendingPlayback) return;
+      const playback = pendingPlayback;
+      if (source === 'videasy') {
+        sourceStatus.textContent = '';
+        sourceOptions.forEach(option => { option.disabled = true; });
+        try {
+          const result = await openVideasy(playback.mediaId, playback.mediaType, playback.season, playback.episode);
+          finishPlayback({ ...playback, source: 'videasy', tmdbId: result.tmdbId });
+        } catch {
+          sourceOptions.forEach(option => { option.disabled = false; });
+          sourceStatus.textContent = 'Videasy could not match this title. Try VidSrc, or check the ID.';
+        }
+        return;
+      }
+      const url = buildVidSrcUrl(playback.mediaId, playback.mediaType, playback.season, playback.episode);
+      if (!openPlayer(url)) return;
+      finishPlayback({ ...playback, source: 'vidsrc' });
+    }
+
+    function finishPlayback(entry) {
+      const saved = {
+        type: 'standard',
+        mediaId: entry.mediaId,
+        selectedMediaType: entry.mediaType,
+        source: entry.source
+      };
+      if (entry.mediaType === 'tv') {
+        saved.season = entry.season;
+        saved.episode = entry.episode;
+      }
+      if (entry.tmdbId) saved.tmdbId = entry.tmdbId;
+      siteStorage.setItem('lastWatched', JSON.stringify(saved));
+      continueButton.disabled = false;
+      saveRecentMedia(entry.mediaId, entry.mediaType);
+      closeSourcePicker();
+    }
+
+    async function continueWatching() {
       const parsed = readLastWatched();
       if (!parsed) {
         continueButton.disabled = true;
@@ -712,7 +735,15 @@
       if (!mediaId || !['movie', 'tv'].includes(selectedMediaType)) {
         return alert("Saved item could not be opened.");
       }
-      openPlayer(buildUrl(mediaId, selectedMediaType));
+      const season = Number.isInteger(parsed.season) && parsed.season > 0 ? parsed.season : 1;
+      const episode = Number.isInteger(parsed.episode) && parsed.episode > 0 ? parsed.episode : 1;
+      if (parsed.source === 'videasy') {
+        try {
+          await openVideasy(mediaId, selectedMediaType, season, episode, Number.isInteger(parsed.tmdbId) ? parsed.tmdbId : 0);
+          return;
+        } catch { /* Fall back to the original source below. */ }
+      }
+      openPlayer(buildVidSrcUrl(mediaId, selectedMediaType, season, episode));
     }
 
     function openAnime() {
@@ -731,7 +762,7 @@
       url = window.siteHttpUrl(url);
       if (!url) return alert('Please use a valid http or https address.');
       currentActiveTargetUrl = url;
-      
+
       standardAppContent.style.display = 'none';
       pageTitle.textContent = "Movie Player";
 
@@ -749,28 +780,57 @@
       continueButton.disabled = false;
     }
 
-    function openAboutBlankWindow(url) {
-      url = window.siteHttpUrl(url);
-      if (!url) return false;
+    function createAboutBlankWorkspace() {
       const win = window.open("about:blank", "_blank");
-      if (!win) { alert("Popup blocked. Please allow popups for this site."); return false; }
+      if (!win) { alert("Popup blocked. Please allow popups for this site."); return null; }
       // Match Tabs player mode: providers can reject any sandbox attribute.
       // Keep the new workspace from retaining a handle to the signed-in site.
       win.opener = null;
       win.document.open();
       win.document.write('<!doctype html><html><head><title>Player Workspace</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif}nav{height:40px;display:flex;align-items:center;justify-content:center;background:#15151f}a{color:#9fd7ff}iframe{border:0;width:100%;height:calc(100% - 40px);display:block}</style></head><body><nav><a id="directLink">Open directly if the preview is blank</a></nav><iframe id="playerFrame" title="Movie and TV player" allowfullscreen referrerpolicy="no-referrer"></iframe></body></html>');
       win.document.close();
+      return win;
+    }
+
+    function fillAboutBlankWorkspace(win, url) {
       const directLink = win.document.getElementById('directLink');
       const playerFrame = win.document.getElementById('playerFrame');
       directLink.href = url;
       playerFrame.src = url;
       startDirectLinkCountdown(directLink, directLink.parentElement, playerFrame);
+    }
+
+    function openAboutBlankWindow(url) {
+      url = window.siteHttpUrl(url);
+      if (!url) return false;
+      const win = createAboutBlankWorkspace();
+      if (!win) return false;
+      fillAboutBlankWorkspace(win, url);
       return true;
+    }
+
+    async function openVideasy(mediaId, mediaType, season, episode, knownTmdbId) {
+      const win = createAboutBlankWorkspace();
+      if (!win) throw new Error('Popup blocked');
+      try {
+        const tmdbId = knownTmdbId > 0 ? knownTmdbId : await resolveTmdbId(mediaId, mediaType);
+        const url = buildVideasyUrl(tmdbId, mediaType, season, episode);
+        fillAboutBlankWorkspace(win, url);
+        return { tmdbId, url };
+      } catch (error) {
+        try { win.close(); } catch { /* The tab may already be closed. */ }
+        throw error;
+      }
+    }
+
+    function openPlayer(url) {
+      return openAboutBlankWindow(url);
     }
 
     function resetPageToDefault() {
       selectedMediaType = '';
       mediaStatus.textContent = '';
+      closeSourcePicker();
       targetIframe.src = "";
       iframeWorkspace.style.display = 'none';
       resetBar.style.display = 'none';
@@ -781,16 +841,18 @@
       topButtons.style.display = 'flex';
       document.getElementById('extrasTriggerContainer').style.display = 'block';
       inputContainer.style.display = 'none';
-      
+      tvFields.hidden = true;
+
       extrasPanel.classList.remove('show');
       extrasBtn.classList.remove('active-glow');
       extrasBtn.setAttribute('aria-expanded', 'false');
       extrasPanel.toggleAttribute('inert', true);
       extrasPanel.setAttribute('aria-hidden', 'true');
     }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && sourceOverlay.classList.contains('show')) closeSourcePicker();
+    });
   </script>
 </body>
 </html>
-
-
-

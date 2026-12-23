@@ -4,7 +4,7 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 | Page Not Found</title>
+  <title>Page Not Found</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="/images/favicon.png" type="image/png">
 
@@ -74,26 +74,22 @@
 
     .container {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       padding: 32px 24px;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       background-color: var(--card);
       box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: transform .3s ease;
-    }
-
-    .container:hover {
-      transform: translateY(-4px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     h1 {
-      margin: 0 0 12px;
+      margin: 0 0 10px;
       color: var(--danger);
-      font-size: 32px;
+      font-size: 36px;
       font-weight: 800;
+      letter-spacing: -.5px;
     }
 
     p {
@@ -106,22 +102,22 @@
     .home-btn {
       display: inline-block;
       padding: 10px 24px;
-      border-radius: 50px;
+      border-radius: 12px;
       background-color: var(--accent);
       color: #fff;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       text-decoration: none;
-      transition: background-color .2s ease, transform .2s ease;
+      transition: background-color .2s ease, transform .1s ease;
     }
 
     .home-btn:hover {
       background-color: var(--accent-hover);
-      transform: scale(1.03);
+      transform: translateY(-1px);
     }
 
     .home-btn:active {
-      transform: scale(.98);
+      transform: translateY(1px);
     }
   </style>
   <script src="/site-appearance.js"></script>

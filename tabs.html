@@ -4,12 +4,12 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tabs | susysam</title>
+  <title>Workspace Screen</title>
   <meta name="description" content="Open any website in a tab, an about:blank window, or a laptop-style preview, and keep up to six saved links for quick access.">
   <link rel="canonical" href="https://susysam.github.io/tabs.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="susysam">
-  <meta property="og:title" content="Tabs | susysam">
+  <meta property="og:title" content="Workspace Screen">
   <meta property="og:description" content="Open any website in a tab, an about:blank window, or a preview, and save up to six quick links.">
   <meta property="og:url" content="https://susysam.github.io/tabs.html">
   <link rel="icon" href="/images/favicon.png" type="image/png">
@@ -167,14 +167,13 @@
       width: 100%;
       max-width: 580px;
       margin-bottom: 14px;
-      padding: 13px 18px;
+      padding: 12px 16px;
       border: 1px solid var(--border);
       border-radius: 12px;
       outline: none;
       background: var(--card);
       color: var(--text);
       font-size: 15px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, .04);
       transition: border-color .2s ease, box-shadow .2s ease;
     }
 
@@ -194,11 +193,12 @@
 
     .action-button {
       min-height: 42px;
-      padding: 10px 18px;
-      border-radius: 10px;
+      padding: 10px 16px;
+      border-radius: 11px;
       font-size: 14px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
+      font-weight: 600;
     }
+    .action-button:hover { transform: translateY(-1px); }
 
     .action-button.normal { background: var(--normal); }
     .action-button.normal:hover { background: var(--normal-hover); }
@@ -231,17 +231,17 @@
     .saved-links-section {
       width: 100%;
       max-width: 580px;
-      margin-bottom: 25px;
-      padding: 20px 22px;
+      margin-bottom: 24px;
+      padding: 18px 20px;
       border-radius: 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, .06);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .06);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .saved-links-header {
@@ -314,12 +314,12 @@
     }
 
     .saved-save-btn {
-      padding: 10px 22px;
+      padding: 10px 20px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--accent);
       color: #fff;
-      font-weight: 800;
+      font-weight: 600;
       font-size: 14px;
       cursor: pointer;
       transition: background-color .2s ease, transform .1s ease, opacity .2s ease;

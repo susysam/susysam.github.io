@@ -53,6 +53,7 @@ function check(value, message) { assert(value, message); checks++; }
   const page = await context.newPage();
   const errors = []; page.on('pageerror', error => errors.push(page.url() + ': ' + error.stack));
   await page.goto(base); await page.locator('[data-account-submit]:enabled').waitFor();
+  check(await page.title() === 'Welcome to susysam', 'welcome page title has no suffix');
   check(await page.getByRole('heading', { name: 'Welcome to susysam' }).count() === 1, 'plain welcome heading');
   check(await page.locator('[data-cloud-indicator]').getAttribute('data-tone') === 'bad', 'signed-out cloud is not green');
   check(await page.getByRole('button', { name: 'Log out', exact: true }).count() === 0, 'no welcome logout');
@@ -77,8 +78,9 @@ function check(value, message) { assert(value, message); checks++; }
   check(await page.getByRole('button',{name:'Use cloud data',exact:true}).isVisible(), 'conflict controls retained');
   await page.getByRole('button',{name:'Use cloud data',exact:true}).click();
   check(await page.locator('[data-cloud-indicator]').isHidden(), 'confirmed cloud account has no prompt');
-  await page.getByRole('link', {name:'Continue to site'}).click();
-  await page.getByRole('button',{name:'Log out',exact:true}).waitFor();
+    await page.getByRole('link', {name:'Continue to site'}).click();
+  await page.getByRole('button', {name:'Log out',exact:true}).waitFor();
+  check(await page.title() === 'Home', 'home page keeps its original title');
   check(await page.locator('.navbar').evaluate(nav=>{
     const movie=nav.querySelector('a[href="movie+tv.html"]');
     const gear=nav.querySelector('a.site-settings-gear');
@@ -99,6 +101,7 @@ function check(value, message) { assert(value, message); checks++; }
   await page.screenshot({path:path.join(artifacts,'home-desktop.png'),fullPage:true});
   await page.goto(base+'/settings.html#account');
   await page.locator('#settings-account:not([hidden])').waitFor();
+  check(await page.title() === 'Settings', 'settings page keeps its original title');
   check(await page.locator('.settings-sidebar [data-category="account"]').count() === 0, 'account section omitted only from sidebar');
   check(await page.locator('[data-account-form]').count() === 0, 'Settings has no second sign-in form');
   check(await page.locator('#settings-account').isVisible(), 'account deep link works when signed in');
@@ -162,6 +165,7 @@ function check(value, message) { assert(value, message); checks++; }
   const backup = JSON.parse(fs.readFileSync(await download.path(),'utf8'));
   check(backup.data.timeZone === 'America/Los_Angeles', 'timezone included in backup');
   await page.goto(base+'/tabs.html');
+  check(await page.title() === 'Workspace Screen', 'tabs page keeps its original title');
   check(await page.getByRole('button',{name:'Secret Movie Link',exact:true}).count() === 0, 'duplicate movie entry removed');
   const tabsNav = await page.locator('.site-home-nav').boundingBox();
   const tabsGear = await page.locator('.site-home-nav .site-settings-gear').boundingBox();
@@ -180,11 +184,23 @@ function check(value, message) { assert(value, message); checks++; }
   check(await blankPopup.evaluate(()=>window.opener === null), 'about:blank workspace has no opener handle');
   await blankPopup.close();
   await page.goto(base+'/movie+tv.html');
+  check(await page.title() === 'Entertainment Player', 'movie page keeps its original title');
   check(await page.locator('#mediaStatus').evaluate(el=>el.getAttribute('role')==='alert' && !el.hasAttribute('aria-live')), 'movie status uses alert without a conflicting polite setting');
   await page.getByRole('button',{name:'Extras',exact:true}).click();
   check(await page.getByRole('button',{name:'Cinecat',exact:true}).isVisible(), 'original secret destination retained in Extras');
   check(await page.getByRole('button',{name:'Cinecat',exact:true}).getAttribute('onclick').then(text=>text.includes('https://catflix.mov/')), 'Extras destination preserved');
+  check(await page.getByRole('button',{name:'MeowTV',exact:true}).count() === 0, 'MeowTV removed from Extras');
+  await page.getByRole('button',{name:'Movie',exact:true}).click();
+  await page.getByLabel('IMDb title ID').fill('tt1234567');
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  check(await page.getByRole('dialog',{name:'Choose a source'}).isVisible(), 'source picker opens after Play');
+  check(await page.locator('.source-option').count() === 2, 'two numbered sources offered');
+  check(await page.locator('#sourceVidSrc').innerText().then(text=>/source 1/i.test(text) && /VidSrc/.test(text)) && await page.locator('#sourceVideasy').innerText().then(text=>/source 2/i.test(text) && /Videasy/.test(text)), 'sources are labeled by name');
+  check(await page.locator('#extrasPanel .source-option').count() === 0, 'source picker is separate from Extras');
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  check(await page.getByRole('dialog',{name:'Choose a source'}).isHidden(), 'source picker closes on Cancel');
   await page.goto(base+'/games.html');
+  check(await page.title() === 'Games + Apps', 'games page keeps its original title');
   let gamePopupEvent = page.waitForEvent('popup');
   await page.locator('.game-card[data-name="minecraft"] .card-title').click();
   const clickedGamePopup = await gamePopupEvent;
@@ -228,6 +244,7 @@ function check(value, message) { assert(value, message); checks++; }
   await page.waitForURL('**/youtube/');
   check(new URL(page.url()).pathname === '/youtube/', 'YouTube app has its own route');
   await page.getByRole('link',{name:'Settings',exact:true}).waitFor();
+  check(await page.title() === 'YouTube', 'YouTube page keeps its original title');
   check(await page.getByRole('link',{name:'Settings',exact:true}).isVisible(), 'YouTube settings gear accessible');
   check(await page.locator('.page-title').innerText() === 'YouTube', 'YouTube title has no red play icon');
   const pageBox=await page.locator('header').boundingBox(), titleBox=await page.locator('.page-title').boundingBox();

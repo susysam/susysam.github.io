@@ -4,12 +4,12 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Home | susysam</title>
+  <title>Home</title>
   <meta name="description" content="Start page for susysam with quick links to Games + Apps, Tabs, Movie + TV, settings, and a live clock.">
   <link rel="canonical" href="https://susysam.github.io/start27.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="susysam">
-  <meta property="og:title" content="Home | susysam">
+  <meta property="og:title" content="Home">
   <meta property="og:description" content="Quick links to Games + Apps, Tabs, Movie + TV, settings, and a live clock.">
   <meta property="og:url" content="https://susysam.github.io/start27.html">
   <link rel="icon" href="/images/favicon.png" type="image/png">
@@ -111,21 +111,21 @@
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      padding: 10px 20px;
-      font-size: 16px;
-      font-weight: 700;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
       background-color: var(--accent);
       color: white;
       text-decoration: none;
-      border-radius: 10px;
-      transition: background-color 0.25s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      border-radius: 12px;
+      transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
       cursor: pointer;
       user-select: none;
     }
     .navbar a.nav-feature-link:hover {
       background-color: var(--accent2);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(108, 11, 169, 0.35);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(108, 11, 169, 0.25);
     }
 
     /* ── Icon Mode (On = Images, Off = Words) ── */
@@ -142,6 +142,7 @@
 
     .navbar.icons-on a.nav-feature-link:hover {
       box-shadow: none;
+      transform: translateY(-2px);
     }
 
     .nav-link-icon {
@@ -182,29 +183,28 @@
 
     .time-window {
       margin-top: 18px;
-      width: min(560px, calc(100vw - 40px));
-      border-radius: 14px;
+      width: min(520px, calc(100vw - 40px));
+      border-radius: 18px;
       overflow: hidden;
-
       background: var(--card);
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 12px 36px rgba(0,0,0,.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
 
     .time-titlebar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-
-      background: rgba(108, 11, 169, 0.10);
-      border-bottom: 1px solid var(--border);
+      justify-content: center;
+      padding: 18px 20px 0;
     }
 
     .time-title {
-      font-size: 13px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -212,14 +212,15 @@
       margin: 0;
     }
 
-    .time-body { padding: 18px 16px 20px; }
+    .time-body { padding: 8px 20px 26px; }
 
     #time {
-      font-size: 34px;
+      font-size: 42px;
       font-weight: 800;
       margin: 0;
       color: var(--text);
       letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
     }
 
     #time-sub {

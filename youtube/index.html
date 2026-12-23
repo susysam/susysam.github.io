@@ -4,12 +4,12 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube | susysam</title>
+  <title>YouTube</title>
   <meta name="description" content="Paste a YouTube link to watch the video in an embed player and keep up to six favorite videos for quick access.">
   <link rel="canonical" href="https://susysam.github.io/youtube/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="susysam">
-  <meta property="og:title" content="YouTube | susysam">
+  <meta property="og:title" content="YouTube">
   <meta property="og:description" content="Watch a YouTube video from any link and save up to six favorites.">
   <meta property="og:url" content="https://susysam.github.io/youtube/">
   <link rel="icon" href="/images/favicon.png" type="image/png">
@@ -57,7 +57,7 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 14px 24px;
+      padding: 14px 20px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -92,9 +92,9 @@
       max-width: 680px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px 24px;
-      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.35);
     }
 
     .input-card label {
@@ -119,7 +119,7 @@
       padding: 11px 14px;
       background: var(--input-bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       color: var(--text);
       font-size: 14px;
       outline: none;
@@ -132,25 +132,25 @@
     .url-input::placeholder { color: var(--muted); }
 
     .load-btn {
-      padding: 11px 22px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      padding: 11px 20px;
+      background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: opacity 0.2s;
+      transition: background-color .2s ease, transform .1s ease;
     }
-    .load-btn:hover { opacity: 0.85; }
-    .load-btn:active { opacity: 0.7; }
+    .load-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+    .load-btn:active { transform: translateY(1px); }
 
     .save-row { display:flex;flex-wrap:wrap;gap:10px;margin-top:12px; }
-    .name-input { flex:1;min-width:180px;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font:14px Arial,sans-serif; }
+    .name-input { flex:1;min-width:180px;padding:11px 14px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px; }
     .name-input::placeholder { color:var(--muted); }
     .name-input:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
-    .save-btn { padding:11px 18px;border:1px solid var(--border);border-radius:8px;background:rgba(14,165,233,.18);color:var(--text);font-weight:700;cursor:pointer; }
+    .save-btn { padding:11px 18px;border:1px solid var(--border);border-radius:10px;background:rgba(14,165,233,.16);color:var(--text);font-weight:600;cursor:pointer;transition:background-color .2s ease; }
     .save-btn:hover:not(:disabled) { background:rgba(14,165,233,.3); }
     .save-btn:disabled { opacity:.5;cursor:not-allowed; }
 
@@ -162,7 +162,7 @@
     }
     .error-msg[data-tone="success"] { color:#76e3ae; }
 
-    .saved-videos { width:100%;max-width:860px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px; }
+    .saved-videos { width:100%;max-width:860px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px; }
     .saved-header { display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px; }
     .saved-header h2 { margin:0;font-size:18px; }
     .saved-count { color:var(--muted);font-size:13px;white-space:nowrap; }

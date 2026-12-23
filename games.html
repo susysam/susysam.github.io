@@ -4,16 +4,15 @@
   <script src="/site-storage.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Games + Apps | susysam</title>
+  <title>Games + Apps</title>
   <meta name="description" content="Play Minecraft and A1R in the browser, open the YouTube player, or add your own favorite games and web apps.">
   <link rel="canonical" href="https://susysam.github.io/games.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="susysam">
-  <meta property="og:title" content="Games + Apps | susysam">
+  <meta property="og:title" content="Games + Apps">
   <meta property="og:description" content="Play games in the browser, open the YouTube player, or add your own favorite games and web apps.">
   <meta property="og:url" content="https://susysam.github.io/games.html">
-  <link rel="icon" href="https://em-content.zobj.net/source/google/387/video-game_1f3ae.png" type="image/png"/>
-  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="/images/favicon.png" type="image/png">
 
   <script>
     (function () {
@@ -27,60 +26,52 @@
 
   <style>
     :root {
-      --bg: #0d0d14;
-      --text: #f0f0ff;
-      --muted: rgba(200,200,255,.62);
-      --card: rgba(255,255,255,.04);
-      --card-hover: rgba(255,255,255,.08);
-      --border: rgba(255,140,0,.25);
-      --border-hover: rgba(255,140,0,.7);
-      --accent: #ff8c00;
-      --accent2: #ff5500;
-      --accent-glow: rgba(255,140,0,.35);
-      --shadow: 0 8px 32px rgba(255,100,0,.18);
-      --shadow-hover: 0 16px 48px rgba(255,100,0,.38);
-      --tag: rgba(255,140,0,.12);
+      --bg: #0f1116;
+      --text: #f2f4f8;
+      --muted: rgba(242,244,248,.64);
+      --card: rgba(25,28,36,.78);
+      --card-hover: rgba(35,39,49,.92);
+      --border: rgba(255,255,255,.10);
+      --border-hover: rgba(255,255,255,.24);
+      --accent: #f97316;
+      --accent2: #ea580c;
+      --tag: rgba(249,115,22,.12);
+      --radius: 14px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Nunito', sans-serif;
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background-color .25s ease, color .25s ease;
     }
 
-    /* Animated background */
+    /* Soft, still background. No hue animation. */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse 80% 50% at 10% 10%, rgba(255,100,0,.10) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(120,0,255,.10) 0%, transparent 60%),
-        radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,50,0,.05) 0%, transparent 70%);
+        radial-gradient(700px 420px at 12% 8%, rgba(108,11,169,.14), transparent 62%),
+        radial-gradient(700px 420px at 88% 85%, rgba(249,115,22,.08), transparent 62%);
       pointer-events: none;
       z-index: 0;
-      animation: bgShift 12s ease-in-out infinite alternate;
-    }
-
-    @keyframes bgShift {
-      0%   { opacity: 1; }
-      100% { opacity: .7; filter: hue-rotate(20deg); }
     }
 
     body > * { position: relative; z-index: 1; }
 
-    /* ── Header ── */
+    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 28px;
+      gap: 12px;
+      padding: 14px 24px;
       border-bottom: 1px solid var(--border);
-      background: rgba(13,13,20,.75);
+      background: rgba(15,17,22,.82);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       position: sticky;
@@ -89,17 +80,12 @@
     }
 
     .header-title {
-      font-family: 'Bangers', cursive;
-      font-weight: 400;
       margin: 0;
-      font-size: 32px;
-      letter-spacing: 3px;
-      background: linear-gradient(135deg, #ff8c00, #ff3300);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: none;
-      filter: drop-shadow(0 0 12px rgba(255,120,0,.5));
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      color: var(--text);
+      text-align: center;
     }
 
     .header-right {
@@ -109,18 +95,18 @@
     }
 
     .game-count {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 600;
       background: var(--tag);
-      border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 50px;
+      border: 1px solid rgba(249,115,22,.22);
+      padding: 6px 12px;
+      border-radius: 999px;
     }
 
-    /* ── Search ── */
+    /* Search */
     .search-wrap {
-      padding: 24px 28px 0;
+      padding: 24px 24px 0;
       display: flex;
       justify-content: center;
     }
@@ -128,44 +114,46 @@
     .search-input {
       width: 100%;
       max-width: 480px;
-      padding: 12px 20px 12px 44px;
-      background: rgba(255,255,255,.05);
+      padding: 12px 18px 12px 42px;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 50px;
+      border-radius: 12px;
       color: var(--text);
-      font-family: 'Nunito', sans-serif;
       font-size: 15px;
       outline: none;
-      transition: all 0.25s ease;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(255,140,0,.6)' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      transition: border-color .2s ease, box-shadow .2s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='rgba(242,244,248,.55)' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: 16px center;
+      background-position: 15px center;
     }
     .search-input::placeholder { color: var(--muted); }
     .search-input:focus {
       border-color: var(--accent);
-      background-color: rgba(255,140,0,.06);
-      box-shadow: 0 0 0 3px rgba(255,140,0,.12);
+      box-shadow: 0 0 0 3px rgba(249,115,22,.14);
     }
 
-    /* ── Games grid ── */
+    /* Cards */
     .games-container {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-      padding: 24px 28px;
+      gap: 18px;
+      padding: 22px 24px;
     }
 
     .game-card {
       position: relative;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius);
       overflow: hidden;
-      box-shadow: var(--shadow);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
       cursor: pointer;
-      animation: fadeUp .4s ease both;
+      animation: fadeUp .3s ease both;
+    }
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      background: var(--card-hover);
     }
 
     .remove-btn {
@@ -173,36 +161,29 @@
       top: 10px;
       right: 10px;
       z-index: 3;
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border: 1px solid var(--border);
       border-radius: 50%;
-      background: rgba(13,13,20,.9);
+      background: rgba(15,17,22,.9);
       color: #fff;
-      font-size: 20px;
+      font-size: 17px;
       line-height: 1;
       cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
+      transition: background-color .2s ease;
     }
-    .remove-btn:hover { background: var(--accent2); transform: scale(1.08); }
+    .remove-btn:hover { background: #c2362b; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(18px); }
+      from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .game-card:hover {
-      transform: translateY(-6px) scale(1.02);
-      box-shadow: var(--shadow-hover);
-      border-color: var(--border-hover);
-      background: var(--card-hover);
     }
 
     .card-thumb-wrap {
       overflow: hidden;
       position: relative;
       height: 160px;
-      background: radial-gradient(circle at 50% 45%, rgba(255, 140, 0, 0.14), rgba(13, 13, 20, 0.95));
+      background: radial-gradient(circle at 50% 45%, rgba(249,115,22,.10), rgba(15,17,22,.95));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -211,7 +192,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to bottom, transparent 55%, rgba(13,13,20,.85) 100%);
+      background: linear-gradient(to bottom, transparent 60%, rgba(15,17,22,.80) 100%);
       pointer-events: none;
     }
 
@@ -221,14 +202,11 @@
       object-fit: cover;
       object-position: center;
       display: block;
-      transition: transform 0.3s ease;
+      transition: transform .3s ease;
     }
 
-    /* Improved fit & styling for A1R */
     .game-card[data-name="a1r"] .card-thumb-wrap {
-      background:
-        radial-gradient(circle at 50% 42%, rgba(255, 140, 0, 0.24) 0%, rgba(24, 18, 36, 0.92) 68%),
-        linear-gradient(135deg, #161324 0%, #0d0d14 100%);
+      background: linear-gradient(135deg, #171a22 0%, #0f1116 100%);
       padding: 16px 22px;
     }
     .game-card[data-name="a1r"] .card-thumb {
@@ -237,15 +215,11 @@
       width: auto;
       max-width: 100%;
       margin: 0 auto;
-      filter: drop-shadow(0 6px 16px rgba(255, 140, 0, 0.35));
-      transition: transform 0.3s ease;
     }
-    .game-card[data-name="a1r"]:hover .card-thumb {
-      transform: scale(1.06);
-    }
+    .game-card[data-name="a1r"]:hover .card-thumb { transform: scale(1.04); }
 
     .card-body {
-      padding: 12px 14px 14px;
+      padding: 11px 14px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -253,7 +227,7 @@
     }
 
     .card-title {
-      font-weight: 800;
+      font-weight: 700;
       font-size: 14px;
       color: var(--text);
       line-height: 1.3;
@@ -264,89 +238,69 @@
 
     .play-btn {
       flex-shrink: 0;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--accent);
       border: none;
-      padding: 7px 16px;
-      font-size: 13px;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      border-radius: 50px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 9px;
       cursor: pointer;
       color: #fff;
-      transition: all 0.2s ease;
-      box-shadow: 0 3px 12px rgba(255,120,0,.35);
-      letter-spacing: .3px;
+      transition: background-color .2s ease, transform .1s ease;
     }
-    .play-btn:hover {
-      transform: scale(1.08);
-      box-shadow: 0 5px 18px rgba(255,120,0,.55);
-    }
-    .play-btn:active { transform: scale(.97); }
+    .play-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+    .play-btn:active { transform: translateY(1px); }
 
-    /* ── Apps section ─────────────── */
+    /* Apps section */
     .section-label {
       text-align: left;
-      font-size: 15px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
-      color: rgba(255,255,255,0.45);
-      margin: 32px 0 10px;
-      padding-left: 28px;
+      color: var(--muted);
+      margin: 28px 0 10px;
+      padding-left: 24px;
     }
     .apps-container {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-      padding: 0 28px 28px;
+      gap: 18px;
+      padding: 0 24px 24px;
     }
     .app-card {
       position: relative;
       background: var(--card);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 8px 32px rgba(14, 165, 233, 0.14);
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-      animation: fadeUp 0.4s ease both;
+      transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+      animation: fadeUp .3s ease both;
     }
     .app-card:hover {
-      transform: translateY(-6px) scale(1.02);
-      border-color: rgba(56, 189, 248, 0.75);
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
       background: var(--card-hover);
-      box-shadow: 0 16px 48px rgba(14, 165, 233, 0.28);
-    }
-    .app-card[data-name="youtube"] {
-      border-color: rgba(255, 0, 51, 0.28);
-      box-shadow: 0 8px 32px rgba(255, 0, 51, 0.14);
-    }
-    .app-card[data-name="youtube"]:hover {
-      border-color: rgba(255, 0, 51, 0.75);
-      box-shadow: 0 16px 48px rgba(255, 0, 51, 0.32);
     }
     .app-thumb-wrap {
       height: 160px;
       position: relative;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.20) 0%, rgba(14, 18, 30, 0.94) 72%),
-        linear-gradient(135deg, #0f172a 0%, #0d0d14 100%);
+      background: linear-gradient(135deg, #121722 0%, #0f1116 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
     .app-card[data-name="youtube"] .app-thumb-wrap {
-      background:
-        radial-gradient(circle at 50% 45%, rgba(255, 0, 51, 0.22) 0%, rgba(20, 10, 18, 0.92) 72%),
-        linear-gradient(135deg, #1a0b12 0%, #0d0d14 100%);
+      background: linear-gradient(135deg, #1b1013 0%, #0f1116 100%);
     }
     .app-thumb-wrap::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(to bottom, transparent 55%, rgba(13,13,20,.88) 100%);
+      background: linear-gradient(to bottom, transparent 60%, rgba(15,17,22,.80) 100%);
       pointer-events: none;
     }
     .youtube-logo {
@@ -356,22 +310,21 @@
       align-items: center;
       gap: 9px;
       color: #ffffff;
-      font: 800 24px/1 'Nunito', Arial, sans-serif;
-      letter-spacing: -0.5px;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
-      transition: transform 0.25s ease;
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.4px;
+      transition: transform .25s ease;
     }
-    .app-card:hover .youtube-logo {
-      transform: scale(1.06);
-    }
+    .app-card:hover .youtube-logo { transform: scale(1.04); }
     .youtube-logo svg {
-      width: 48px;
-      height: 34px;
+      width: 44px;
+      height: 31px;
       flex: none;
-      filter: drop-shadow(0 4px 14px rgba(255, 0, 51, 0.55));
     }
     .app-body {
-      padding: 12px 14px 14px;
+      padding: 11px 14px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -384,85 +337,66 @@
       min-width: 0;
     }
     .app-subtitle {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      color: rgba(148, 210, 255, 0.75);
+      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .app-card[data-name="youtube"] .app-subtitle {
-      color: rgba(255, 130, 150, 0.75);
+      letter-spacing: .6px;
     }
     .open-app-btn {
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 7px 16px;
+      gap: 4px;
+      padding: 7px 14px;
       border: 0;
-      border-radius: 50px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-radius: 9px;
+      background: #2563eb;
       color: #fff;
       text-decoration: none;
-      font-family: 'Nunito', sans-serif;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: .3px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 3px 12px rgba(14, 165, 233, 0.38);
-      transition: all 0.2s ease;
+      transition: background-color .2s ease, transform .1s ease;
     }
-    .open-app-btn:hover {
-      transform: scale(1.08);
-      box-shadow: 0 5px 18px rgba(14, 165, 233, 0.6);
-    }
-    .app-card[data-name="youtube"] .open-app-btn {
-      background: linear-gradient(135deg, #ff0033, #cc0029);
-      box-shadow: 0 3px 12px rgba(255, 0, 51, 0.38);
-    }
-    .app-card[data-name="youtube"] .open-app-btn:hover {
-      box-shadow: 0 5px 18px rgba(255, 0, 51, 0.6);
-    }
-    .open-app-btn:active {
-      transform: scale(0.97);
-    }
+    .open-app-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+    .app-card[data-name="youtube"] .open-app-btn { background: #e11d3c; }
+    .app-card[data-name="youtube"] .open-app-btn:hover { background: #be1832; }
 
-    /* ── Add custom application ── */
+    /* Add custom application */
     .add-section {
-      padding: 8px 28px 48px;
+      padding: 8px 24px 44px;
       display: flex;
       justify-content: center;
     }
-
     .add-card {
       width: 100%;
       max-width: 480px;
       background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      padding: 20px 24px;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      border: 1px dashed var(--border-hover);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: border-color .2s ease;
     }
     .add-card:focus-within { border-color: var(--accent); border-style: solid; }
 
     .add-toggle {
       width: 100%;
-      background: rgba(255,140,0,.10);
+      background: transparent;
       border: 1px solid var(--border);
-      padding: 11px 20px;
-      font-size: 15px;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
-      border-radius: 50px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 10px;
       cursor: pointer;
-      color: var(--accent);
-      transition: all 0.2s ease;
+      color: var(--text);
+      transition: background-color .2s ease, border-color .2s ease;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
-    .add-toggle:hover { background: rgba(255,140,0,.20); border-color: var(--accent); }
+    .add-toggle:hover { background: rgba(255,255,255,.05); border-color: var(--border-hover); }
 
     .add-inputs {
       display: none;
@@ -474,38 +408,34 @@
 
     .add-inputs input {
       width: 100%;
-      padding: 11px 16px;
-      background: rgba(255,255,255,.05);
+      padding: 11px 14px;
+      background: rgba(0,0,0,.25);
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
-      font-family: 'Nunito', sans-serif;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      transition: border-color .2s ease, box-shadow .2s ease;
     }
     .add-inputs input::placeholder { color: var(--muted); }
     .add-inputs input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(255,140,0,.12);
+      box-shadow: 0 0 0 3px rgba(249,115,22,.12);
     }
 
     .add-submit {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      background: var(--accent);
       border: none;
       padding: 11px;
       font-size: 14px;
-      font-family: 'Nunito', sans-serif;
-      font-weight: 800;
+      font-weight: 700;
       border-radius: 10px;
       cursor: pointer;
       color: #fff;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 14px rgba(255,120,0,.3);
+      transition: background-color .2s ease;
     }
-    .add-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,120,0,.45); }
+    .add-submit:hover { background: var(--accent2); }
 
-    /* Category Choice Prompt ("Is this an App or a Game?") */
     .type-choice-box {
       display: none;
       flex-direction: column;
@@ -513,87 +443,62 @@
       margin-top: 14px;
       padding: 14px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255,255,255,.03);
       border: 1px solid var(--border);
       text-align: center;
-      animation: fadeUp 0.25s ease both;
     }
-    .type-choice-box.open {
-      display: flex;
-    }
-    .type-choice-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .type-choice-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: -6px;
-    }
-    .type-choice-btns {
-      display: flex;
-      gap: 10px;
-    }
+    .type-choice-box.open { display: flex; }
+    .type-choice-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .type-choice-sub { font-size: 12px; color: var(--muted); margin-top: -6px; }
+    .type-choice-btns { display: flex; gap: 10px; }
     .type-btn {
       flex: 1;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border: none;
       border-radius: 10px;
-      font-family: 'Nunito', sans-serif;
-      font-size: 14px;
-      font-weight: 800;
+      font-size: 13px;
+      font-weight: 700;
       color: #fff;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      transition: opacity .2s ease, transform .1s ease;
     }
-    .type-btn:hover { transform: translateY(-2px); }
-    .type-btn.is-game {
-      background: linear-gradient(135deg, #ff8c00, #ff5500);
-      box-shadow: 0 4px 14px rgba(255, 140, 0, 0.35);
-    }
-    .type-btn.is-app {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-    }
+    .type-btn:hover { transform: translateY(-1px); }
+    .type-btn.is-game { background: var(--accent); }
+    .type-btn.is-app { background: #2563eb; }
     .type-cancel-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
       padding: 7px 12px;
-      border-radius: 8px;
-      font-family: 'Nunito', sans-serif;
+      border-radius: 9px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
-    .type-cancel-btn:hover {
-      color: var(--text);
-      border-color: var(--text);
-    }
+    .type-cancel-btn:hover { color: var(--text); border-color: var(--border-hover); }
 
-    /* ── No results ── */
     .no-results {
       display: none;
       grid-column: 1 / -1;
       text-align: center;
       color: var(--muted);
       padding: 40px 0;
-      font-size: 15px;
+      font-size: 14px;
     }
 
-    /* scrollbar */
-    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,140,0,.3); border-radius: 10px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255,140,0,.55); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.28); }
 
     @media (max-width: 600px) {
       header { padding: 12px 14px; gap: 8px; }
-      .header-title { font-size: 24px; letter-spacing: 1px; }
+      .header-title { font-size: 18px; letter-spacing: .3px; }
       .game-count { display: none; }
       .section-label { padding-left: 14px; }
-      .games-container, .apps-container { padding-left: 14px; padding-right: 14px; }
+      .games-container, .apps-container { padding-left: 14px; padding-right: 14px; gap: 14px; }
+      .search-wrap { padding: 16px 14px 0; }
+      .add-section { padding: 8px 14px 32px; }
     }
   </style>
   <script src="/site-appearance.js"></script>

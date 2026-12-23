@@ -20,7 +20,7 @@
 [hidden] { display: none !important; }
 .account-panel { font-family: inherit; line-height: 1.65; }
 .account-note { font-size: 13px; line-height: 1.65; }
-.account-input { font: inherit; min-height: 46px; }
+.account-input { font: inherit; min-height: 44px; }
 .account-fields { gap: 18px; margin: 24px 0 20px; }
 .account-actions.auth-actions { justify-content: center; }
 .account-actions.auth-actions + .auth-actions { margin-top: 12px; }
@@ -44,8 +44,8 @@
 .welcome-page [data-signed-in] { text-align: center; }
 .home-page { justify-content: flex-start; min-height: 100dvh; }
 .home-page .navbar { position: static; padding: 20px; align-self: stretch; max-width: none; box-sizing: border-box; align-items: center; }
-.home-page .navbar a, .home-page .navbar button { box-sizing: border-box; border: 1px solid transparent; font: 600 14px/1.4 Arial, sans-serif; padding: 10px 16px; min-height: 42px; border-radius: 12px; background: #6c0ba9; color: white; text-decoration: none; cursor: pointer; }
-.home-page .navbar a:hover, .home-page .navbar button:hover { background: #4f0672; }
+.home-page .navbar a, .home-page .navbar button { box-sizing: border-box; border: 1px solid transparent; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1.4; padding: 10px 15px; min-height: 42px; border-radius: 12px; background: #6c0ba9; color: white; text-decoration: none; cursor: pointer; transition: background-color .2s ease, transform .1s ease; }
+.home-page .navbar a:hover, .home-page .navbar button:hover { background: #5a098d; }
 .home-page .home-content { margin: auto 0; padding: 24px 0; max-width: 100%; }
 .home-page .time-window { margin: 18px auto 0; }
 .home-page .time-titlebar { justify-content: center; padding: 16px; }
@@ -72,17 +72,17 @@
 .account-entry-button, .home-page .navbar .account-entry-button,
 .data-status-grid .account-entry-button {
   display: inline-flex; align-items: center; justify-content: center;
-  box-sizing: border-box; min-height: 42px; padding: 10px 16px;
+  box-sizing: border-box; min-height: 42px; padding: 10px 15px;
   border: 1px solid transparent; border-radius: 12px;
-  background: #087e8b; color: white; font: 700 13px/1.4 Arial, sans-serif;
-  text-align: center; text-decoration: none;
+  background: #0f766e; color: white; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.4;
+  text-align: center; text-decoration: none; transition: background-color .2s ease;
 }
 .account-entry-button:hover, .home-page .navbar .account-entry-button:hover,
-.data-status-grid .account-entry-button:hover { background: #06616b; color: white; }
+.data-status-grid .account-entry-button:hover { background: #115e59; color: white; }
 .home-page .navbar [data-account-logout] { background: #a63846; color: white; }
 .home-page .navbar [data-account-logout]:hover { background: #822937; }
 .account-entry-button:focus-visible, .settings-links a:focus-visible { outline: 3px solid #a35ce0; outline-offset: 3px; }
 
-.home-page .navbar .site-settings-gear { background:rgba(108,11,169,.13);color:#6c0ba9;padding:8px; }
-.home-page .navbar .site-settings-gear:hover { background:rgba(108,11,169,.22);color:#6c0ba9; }
+.home-page .navbar .site-settings-gear { background:rgba(108,11,169,.10);color:#6c0ba9;padding:8px; }
+.home-page .navbar .site-settings-gear:hover { background:rgba(108,11,169,.18);color:#6c0ba9; }
 :root.dark .home-page .navbar .site-settings-gear { color:#d9a9ff; }
