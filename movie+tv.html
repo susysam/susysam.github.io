@@ -656,7 +656,7 @@
         if (!siteStorage.getItem(recentMediaKey)) {
           const last = readLastWatched();
           if (last?.type === 'standard' && ['movie', 'tv'].includes(last.selectedMediaType) && /^tt\d{7,10}$/i.test(last.mediaId)) {
-            siteStorage.setItem(recentMediaKey, JSON.stringify([{ mediaId: last.mediaId.toLowerCase(), mediaType: last.selectedMediaType, title: last.title || '' }]));
+            siteStorage.setItem(recentMediaKey, JSON.stringify([{ mediaId: last.mediaId.toLowerCase(), mediaType: last.selectedMediaType, title: last.title || '', year: last.year || '' }]));
           }
         }
         const items = JSON.parse(siteStorage.getItem(recentMediaKey) || '[]');
@@ -665,7 +665,8 @@
           item && ['movie', 'tv'].includes(item.mediaType) &&
           typeof item.mediaId === 'string' && /^tt\d{7,10}$/i.test(item.mediaId)
         ).map(item => ({ ...item, mediaId: item.mediaId.toLowerCase(),
-          title: typeof item.title === 'string' ? item.title.slice(0, 120) : ''
+          title: typeof item.title === 'string' ? item.title.slice(0, 120) : '',
+          year: typeof item.year === 'string' ? item.year.slice(0, 20) : ''
         })).filter(item => {
           const key = item.mediaType + ':' + item.mediaId;
           if (seen.has(key)) return false;
@@ -702,13 +703,10 @@
         const name = document.createElement('strong');
         name.textContent = item.title;
         const hint = document.createElement('small');
-        hint.textContent = 'Click to see more details';
+        hint.textContent = 'Click to choose a source';
         text.append(name, hint);
         button.append(poster, text);
-        button.addEventListener('click', () => {
-          idInput.value = item.title;
-          playMedia();
-        });
+        button.addEventListener('click', () => openRecommended(item));
         const remove = document.createElement('button');
         remove.className = 'recommendation-remove';
         remove.type = 'button';
@@ -736,8 +734,9 @@
       renderRecommendations();
     }
 
-    function saveRecentMedia(mediaId, mediaType, title = '') {
+    function saveRecentMedia(mediaId, mediaType, title = '', year = '') {
       const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 120) : '';
+      const cleanYear = typeof year === 'string' ? year.trim().slice(0, 20) : '';
       const oldItems = getRecentMedia();
       const existing = oldItems.find(item =>
         item.mediaId === mediaId && item.mediaType === mediaType
@@ -745,10 +744,36 @@
       const items = oldItems.filter(item =>
         !(item.mediaId === mediaId && item.mediaType === mediaType)
       );
-      items.unshift({ mediaId, mediaType, title: existing?.title || cleanTitle });
+      items.unshift({ mediaId, mediaType, title: existing?.title || cleanTitle, year: existing?.year || cleanYear });
       siteStorage.setItem(recentMediaKey, JSON.stringify(items.slice(0, maxRecentMedia)));
       renderRecommendations();
       if (!existing?.title && !cleanTitle) fetchMediaTitle(mediaId, mediaType);
+    }
+
+    // A saved title skips the confirmation window and goes straight to the source picker.
+    function openRecommended(item) {
+      hideDialogs();
+      const last = readLastWatched();
+      const sameAsLast = last && last.mediaId === item.mediaId && last.selectedMediaType === item.mediaType;
+      const year = item.year || (sameAsLast ? last.year : '');
+      if (item.mediaType === 'tv') {
+        if (sameAsLast) {
+          if (Number.isInteger(last.season) && last.season > 0) lastTvSeason = last.season;
+          if (Number.isInteger(last.episode) && last.episode > 0) lastTvEpisode = last.episode;
+        }
+        openTvStep({ imdb_id: item.mediaId, name: item.title, year, type: 'series' });
+        return;
+      }
+      pendingPlayback = {
+        mediaId: item.mediaId,
+        mediaType: 'movie',
+        season: 0,
+        episode: 0,
+        title: item.title,
+        year,
+        tmdbId: getKnownTmdbId(item.mediaId, 'movie')
+      };
+      openSourcePicker();
     }
 
     function metaKey(mediaId, mediaType) {
@@ -1187,7 +1212,7 @@
       if (entry.title) saved.title = String(entry.title).slice(0, 120);
       if (entry.year) saved.year = String(entry.year).slice(0, 20);
       siteStorage.setItem('lastWatched', JSON.stringify(saved));
-      saveRecentMedia(entry.mediaId, entry.mediaType, entry.title || '');
+      saveRecentMedia(entry.mediaId, entry.mediaType, entry.title || '', entry.year || '');
       renderContinueInfo();
       closeSourcePicker();
     }

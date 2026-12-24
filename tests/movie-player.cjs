@@ -185,6 +185,20 @@ let browser, server;
   assert.equal(await popup.locator('#playerFrame').getAttribute('src'), videasyTv);
   await popup.close();
 
+  // A saved TV show opens the season and episode step without the confirmation window.
+  await page.getByRole('button', { name: 'TV Show', exact: true }).click();
+  await page.locator('.recommendation').first().waitFor();
+  await page.locator('.recommendation').first().click();
+  await page.locator('#tvOverlay.show').waitFor();
+  assert.equal(await page.locator('#confirmOverlay').evaluate(el => el.classList.contains('show')), false);
+  assert.equal(await page.locator('#tvStepTitle').innerText(), 'Breaking Bad');
+  assert.match(await page.locator('#tvStepMeta').innerText(), /^2008–2013 · TV Show$/);
+  await page.locator('#seasonSelect').waitFor();
+  assert.equal(await page.locator('#seasonSelect').inputValue(), '2');
+  assert.equal(await page.locator('#episodeSelect').inputValue(), '1');
+  await page.locator('#tvClose').click();
+  await page.locator('#inputContainer').getByRole('button', { name: 'Back', exact: true }).click();
+
   // Removing history hides Continue Watching; saving history again shows it without a reload.
   const savedHistory = await page.evaluate(() => localStorage.getItem('lastWatched'));
   await page.evaluate(() => window.siteStorage.setItem('lastWatched', JSON.stringify({
@@ -252,8 +266,16 @@ let browser, server;
   await page.getByRole('button', { name: 'Movie', exact: true }).click();
   await page.locator('.recommendation').first().waitFor();
   assert.equal(await page.locator('.recommendation strong').first().innerText(), 'Home Alone');
-  assert.equal(await page.locator('.recommendation small').first().innerText(), 'Click to see more details');
+  assert.equal(await page.locator('.recommendation small').first().innerText(), 'Click to choose a source');
   assert.equal(await page.locator('.recommendation .recommendation-poster').first().getAttribute('src'), 'https://images.metahub.space/poster/small/tt0099785/img');
+
+  // A saved movie opens the source picker without the confirmation window.
+  await page.locator('.recommendation').first().click();
+  await page.getByRole('dialog', { name: 'Choose a source' }).waitFor();
+  assert.equal(await page.locator('#confirmOverlay').evaluate(el => el.classList.contains('show')), false);
+  assert.equal(await page.locator('#sourceSub').innerText(), 'Pick a source for Home Alone (1990).');
+  await page.locator('#sourceOverlay').getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert.equal(await page.locator('#sourceOverlay').evaluate(el => el.classList.contains('show')), false);
 
   // Removing the saved title clears history and hides Continue Watching after reload.
   await page.locator('.recommendation-remove').first().click();

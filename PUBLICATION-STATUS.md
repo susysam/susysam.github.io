@@ -1,6 +1,6 @@
 # Current publication status — December 24, 2026
 
-The Recommended list on the Movie + TV page (`movie+tv.html`) now shows "Click to see more details" under each saved title. Clicking the title opens the confirmation window with the poster, title and year. The "Search again" button inside the confirmation window is unchanged.
+The Recommended list on the Movie + TV page (`movie+tv.html`) now shows "Click to choose a source" under each saved title. A saved movie opens the source picker directly. A saved TV show opens the season and episode step, then the source picker. The "Is this the movie/show you wanted?" confirmation window no longer opens for saved titles. Saved titles now also keep the year. The "Search again" button inside the confirmation window is unchanged.
 
 This update adds the season and episode to the Continue Watching label on the Movie + TV page (`movie+tv.html`) when the saved item is a TV show. Example: "Continue Watching: Breaking Bad (2008–2013) · Season 2, Episode 1". Movie labels do not change.
 
