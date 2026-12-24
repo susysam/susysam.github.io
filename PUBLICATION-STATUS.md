@@ -1,5 +1,7 @@
 # Current publication status — December 24, 2026
 
+This update adds the season and episode to the Continue Watching label on the Movie + TV page (`movie+tv.html`) when the saved item is a TV show. Example: "Continue Watching: Breaking Bad (2008–2013) · Season 2, Episode 1". Movie labels do not change.
+
 This update retires two parts of the Movie + TV page (`movie+tv.html`). IMDb ID entry is removed: the "Use an IMDb ID instead" toggle, the IMDb ID/link input mode, and the TV season/episode number fields are gone. Users now search by name only, then confirm the title and (for TV) pick the season and episode. A pasted IMDb ID or link is treated as a normal name search. The two sources (VidSrc and Videasy) still work as before, and internal title lookups are unchanged. The Recommended list now shows "Search again" instead of an IMDb ID. Continue Watching ignores old external entries and still hides when there is no saved history. Extras is removed: the Extras button, the panel with Cinecat and GoTV Series, and the inline external player workspace (Open in New Tab, Open in about:blank, Return to Player) are gone. The Anime button, confirmation window, TV picker, source picker and Continue Watching are kept. No CSP, `X-Frame-Options` or `Permissions-Policy` header is enforced.
 
 - GitHub: https://susysam.github.io/

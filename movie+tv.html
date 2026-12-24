@@ -554,9 +554,14 @@
       const last = readLastWatched();
       // Hide Continue Watching completely until a valid saved item exists.
       continueButton.hidden = !last;
-      const label = last?.type === 'standard' && last.title
+      let label = last?.type === 'standard' && last.title
         ? `Continue Watching: ${last.title}${last.year ? ` (${last.year})` : ''}`
         : '';
+      if (label && last.selectedMediaType === 'tv') {
+        const season = Number.isInteger(last.season) && last.season > 0 ? last.season : 0;
+        const episode = Number.isInteger(last.episode) && last.episode > 0 ? last.episode : 0;
+        if (season && episode) label += ` · Season ${season}, Episode ${episode}`;
+      }
       continueInfo.textContent = label;
       continueInfo.hidden = !label || standardAppContent.style.display === 'none' || topButtons.style.display === 'none';
     }

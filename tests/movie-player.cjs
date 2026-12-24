@@ -174,9 +174,10 @@ let browser, server;
   assert.match(videasyTv, /episodeSelector=true/);
   await popup.close();
 
-  // Continue Watching reopens the saved source and episode.
+  // Continue Watching shows the saved season and episode and reopens the saved source.
   await page.reload();
   assert.equal(await page.getByRole('button', { name: 'Continue Watching', exact: true }).isVisible(), true);
+  assert.match(await page.locator('#continueInfo').innerText(), /Continue Watching: Breaking Bad \(2008–2013\) · Season 2, Episode 1/);
   popupEvent = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Continue Watching', exact: true }).click();
   popup = await popupEvent;
@@ -189,7 +190,7 @@ let browser, server;
   await page.evaluate(() => window.siteStorage.setItem('lastWatched', JSON.stringify({
     type: 'standard', mediaId: 'tt0903747', selectedMediaType: 'tv', season: 1, episode: 1, source: 'vidsrc', title: 'Breaking Bad', year: '2008'
   })));
-  assert.match(await page.locator('#continueInfo').innerText(), /Continue Watching: Breaking Bad \(2008\)/);
+  assert.match(await page.locator('#continueInfo').innerText(), /Continue Watching: Breaking Bad \(2008\) · Season 1, Episode 1/);
   await page.evaluate(() => window.siteStorage.setItem('lastWatched', JSON.stringify({ type: 'external', url: 'https://example.com/' })));
   assert.equal(await page.locator('#continueButton').evaluate(el => el.hidden), true);
   assert.equal(await page.locator('#continueInfo').isVisible(), false);
@@ -241,7 +242,7 @@ let browser, server;
   await popup.locator('#playerFrame').waitFor();
   assert.match(await popup.locator('#playerFrame').getAttribute('src'), /^https:\/\/player\.videasy\.org\/movie\/771\?/);
   await popup.close();
-  assert.match(await page.locator('#continueInfo').innerText(), /Continue Watching: Home Alone \(1990\)/);
+  assert.equal(await page.locator('#continueInfo').innerText(), 'Continue Watching: Home Alone (1990)');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('lastWatched')).title), 'Home Alone');
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('recentImdbMedia'))[0].title), 'Home Alone');
 
