@@ -252,7 +252,7 @@ let browser, server;
   await page.getByRole('button', { name: 'Movie', exact: true }).click();
   await page.locator('.recommendation').first().waitFor();
   assert.equal(await page.locator('.recommendation strong').first().innerText(), 'Home Alone');
-  assert.equal(await page.locator('.recommendation small').first().innerText(), 'Search again');
+  assert.equal(await page.locator('.recommendation small').first().innerText(), 'Click to see more details');
   assert.equal(await page.locator('.recommendation .recommendation-poster').first().getAttribute('src'), 'https://images.metahub.space/poster/small/tt0099785/img');
 
   // Removing the saved title clears history and hides Continue Watching after reload.
